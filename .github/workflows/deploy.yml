@@ -28,6 +28,17 @@ jobs:
           for file in *.php; do
             php -l "$file"
           done
+                - name: Check GitHub OIDC claims
+        env:
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: |
+          TOKEN_JSON=$(curl -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+          ID_TOKEN=$(echo "$TOKEN_JSON" | jq -r '.value')
+          PAYLOAD=$(echo "$ID_TOKEN" | cut -d '.' -f2)
+          python3 -c 'import sys,json,base64; s=sys.argv[1]; d=json.loads(base64.urlsafe_b64decode(s+"="*(-len(s)%4))); print(json.dumps({"aud":d.get("aud"),"sub":d.get("sub")},indent=2))' "$PAYLOAD"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
