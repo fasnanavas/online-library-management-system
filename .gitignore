@@ -1,0 +1,6 @@
+# Private credentials and keys
+db.php
+**/db.php
+*.pem
+.env
+library-config/
