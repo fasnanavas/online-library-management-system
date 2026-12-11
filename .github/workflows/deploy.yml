@@ -28,7 +28,8 @@ jobs:
           for file in *.php; do
             php -l "$file"
           done
-                - name: Check GitHub OIDC claims
+
+      - name: Check GitHub OIDC claims
         env:
           ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
           ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
