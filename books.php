@@ -22,7 +22,7 @@ $specialCovers = [
 function getBookCover($title, $specialCovers) {
     if (isset($specialCovers[$title])) {
         return "https://covers.openlibrary.org/b/isbn/"
-             . $specialCovers[$title] . "-L.jpg";
+             . $specialCovers[$title] . "-L.jpg?default=false";
     }
 
     return "https://covers.openlibrary.org/b/title/"
@@ -33,6 +33,7 @@ function getBookCover($title, $specialCovers) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -61,30 +62,25 @@ function getBookCover($title, $specialCovers) {
 body {
     font-family: 'DM Sans', sans-serif;
     color: var(--text);
-    min-height: 100vh;
 
-    /* LIBRARY PHOTO BACKGROUND */
     background:
-        linear-gradient(
-            rgba(248, 240, 229, 0.84),
-            rgba(248, 240, 229, 0.90)
-        ),
-        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66')
-        center center / cover fixed;
+        radial-gradient(ellipse at 10% 15%, rgba(212,174,120,.18), transparent 35%),
+        radial-gradient(ellipse at 90% 55%, rgba(112,44,66,.08), transparent 35%),
+        var(--cream);
+
+    min-height: 100vh;
 }
 
-/* NAVBAR */
+/* NAVIGATION */
 
 .navbar {
-    background: rgba(78,30,49,.97);
+    background: var(--dark-burgundy);
     padding: 20px 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
-    position: relative;
-    z-index: 2;
 }
 
 .brand {
@@ -117,47 +113,33 @@ body {
     color: var(--gold);
 }
 
-/* HERO */
+/* HERO WITH BOOKSHELF BACKGROUND */
 
 .hero {
     position: relative;
     overflow: hidden;
     text-align: center;
-    padding: 90px 20px 85px;
-    background:
+    padding: 100px 20px 95px;
+
+    background-image:
         linear-gradient(
-            115deg,
-            rgba(63,23,40,.94),
-            rgba(112,44,66,.88)
+            rgba(65, 20, 39, 0.78),
+            rgba(65, 20, 39, 0.88)
         ),
-        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66')
-        center center / cover;
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2000&q=85');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     color: white;
-}
-
-.hero::before,
-.hero::after {
-    content: "✦";
-    position: absolute;
-    color: rgba(228,198,157,.23);
-    font-size: 150px;
-}
-
-.hero::before {
-    left: 8%;
-    top: 15px;
-}
-
-.hero::after {
-    right: 8%;
-    bottom: 5px;
 }
 
 .hero-content {
     position: relative;
-    z-index: 1;
-    max-width: 750px;
+    max-width: 780px;
     margin: auto;
+    z-index: 1;
 }
 
 .hero-label {
@@ -171,17 +153,16 @@ body {
 .hero h1 {
     font-family: 'Playfair Display', serif;
     font-size: clamp(38px, 6vw, 62px);
-    line-height: 1.15;
+    line-height: 1.2;
     margin: 22px 0 16px;
 }
 
 .hero h1 em {
     color: var(--gold);
-    font-style: italic;
 }
 
 .hero p {
-    color: #E9D9D9;
+    color: #F2E3E3;
     line-height: 1.9;
     font-size: 15px;
 }
@@ -193,7 +174,7 @@ body {
     margin: 27px auto 0;
 }
 
-/* MAIN CONTENT */
+/* MAIN CONTAINER */
 
 .container {
     max-width: 1250px;
@@ -232,7 +213,7 @@ body {
     font-size: 12px;
 }
 
-/* FILTERS */
+/* SEARCH AND FILTER */
 
 .filters {
     display: flex;
@@ -269,7 +250,7 @@ body {
     box-shadow: 0 0 0 3px rgba(112,44,66,.09);
 }
 
-/* BOOK CARDS */
+/* BOOK GRID */
 
 .book-grid {
     display: grid;
@@ -278,20 +259,21 @@ body {
 }
 
 .book-card {
-    background: rgba(255,252,247,.96);
-    backdrop-filter: blur(8px);
+    background: var(--white);
     border: 1px solid #EADBCD;
     border-radius: 17px;
     padding: 17px;
-    transition: transform .35s, box-shadow .35s, border-color .35s;
+    transition: .35s;
     min-width: 0;
 }
 
 .book-card:hover {
     transform: translateY(-9px);
-    box-shadow: 0 18px 38px rgba(78,30,49,.16);
+    box-shadow: 0 18px 38px rgba(78,30,49,.13);
     border-color: var(--gold);
 }
+
+/* BOOK COVERS */
 
 .book-cover {
     height: 285px;
@@ -328,6 +310,8 @@ body {
     font-size: 14px;
     padding: 10px;
 }
+
+/* BOOK DETAILS */
 
 .category {
     display: inline-block;
@@ -432,9 +416,10 @@ body {
     font-family: 'Playfair Display', serif;
 }
 
-/* MOBILE */
+/* MOBILE RESPONSIVE */
 
 @media(max-width: 650px) {
+
     .navbar {
         padding: 18px 6%;
     }
@@ -448,12 +433,8 @@ body {
     }
 
     .hero {
-        padding: 65px 20px;
-    }
-
-    .hero::before,
-    .hero::after {
-        font-size: 80px;
+        padding: 70px 20px;
+        background-position: center;
     }
 
     .container {
@@ -502,43 +483,71 @@ body {
 
 <body>
 
+<!-- NAVBAR -->
+
 <nav class="navbar">
-    <div class="brand">The Literary <span>Haven.</span></div>
+
+    <div class="brand">
+        The Literary <span>Haven.</span>
+    </div>
 
     <div class="nav-links">
         <a href="dashboard.php">Dashboard</a>
         <a href="my-books.php">My Books</a>
         <a href="logout.php">Logout ↗</a>
     </div>
+
 </nav>
 
-<section class="hero">
-    <div class="hero-content">
-        <span class="hero-label">A World Between Pages</span>
+<!-- HERO SECTION -->
 
-        <h1>Discover Your Next <em>Favourite Story</em></h1>
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="hero-label">
+            A World Between Pages
+        </span>
+
+        <h1>
+            Discover Your Next
+            <em>Favourite Story</em>
+        </h1>
 
         <p>
             Explore a carefully curated collection of stories,
-            knowledge and inspiration. Your next adventure begins here.
+            knowledge and inspiration.
+            Your next adventure begins here.
         </p>
 
         <div class="hero-line"></div>
+
     </div>
+
 </section>
+
+<!-- BOOK COLLECTION -->
 
 <main class="container">
 
     <div class="section-heading">
+
         <div>
             <h2>Our Book Collection</h2>
-            <p>Find a book, follow your curiosity and let every page inspire you.</p>
+
+            <p>
+                Find a book, follow your curiosity
+                and let every page inspire you.
+            </p>
         </div>
 
         <div class="book-count">
             <?php echo count($books); ?> BOOKS IN COLLECTION
         </div>
+
     </div>
+
+    <!-- FILTERS -->
 
     <div class="filters">
 
@@ -550,29 +559,41 @@ body {
         >
 
         <select id="categoryFilter" class="category-select">
+
             <option value="">All Categories</option>
 
             <?php foreach ($categories as $category) { ?>
+
                 <option value="<?php echo htmlspecialchars($category, ENT_QUOTES); ?>">
                     <?php echo htmlspecialchars($category); ?>
                 </option>
+
             <?php } ?>
+
         </select>
 
     </div>
 
+    <!-- BOOK CARDS -->
+
     <div class="book-grid" id="bookGrid">
 
         <?php foreach ($books as $row) {
+
             $available = (int)$row['available_copies'];
             $title = $row['title'];
+
             $coverUrl = getBookCover($title, $specialCovers);
+
         ?>
 
         <article
             class="book-card"
+
             data-title="<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>"
+
             data-author="<?php echo htmlspecialchars($row['author'], ENT_QUOTES); ?>"
+
             data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES); ?>"
         >
 
@@ -580,14 +601,20 @@ body {
 
                 <img
                     src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES); ?>"
+
                     alt="<?php echo htmlspecialchars($title, ENT_QUOTES); ?> book cover"
+
                     loading="lazy"
+
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 >
 
                 <div class="cover-fallback" style="display:none;">
                     📖
-                    <small><?php echo htmlspecialchars($title); ?></small>
+
+                    <small>
+                        <?php echo htmlspecialchars($title); ?>
+                    </small>
                 </div>
 
             </div>
@@ -596,7 +623,9 @@ body {
                 <?php echo htmlspecialchars($row['category']); ?>
             </span>
 
-            <h3><?php echo htmlspecialchars($row['title']); ?></h3>
+            <h3>
+                <?php echo htmlspecialchars($row['title']); ?>
+            </h3>
 
             <p class="author">
                 By <?php echo htmlspecialchars($row['author']); ?>
@@ -609,13 +638,17 @@ body {
                 </span>
 
                 <?php if ($available > 0) { ?>
+
                     <span class="stock">
                         <?php echo $available; ?> Available
                     </span>
+
                 <?php } else { ?>
+
                     <span class="stock unavailable">
                         Unavailable
                     </span>
+
                 <?php } ?>
 
             </div>
@@ -625,39 +658,59 @@ body {
         <?php } ?>
 
         <div class="empty-message" id="emptyMessage" style="display:none;">
+
             <h3>No books found</h3>
+
             <p>Try another title, author or category.</p>
+
         </div>
 
     </div>
 
-    <a href="dashboard.php" class="back-btn">← Back to Dashboard</a>
+    <a href="dashboard.php" class="back-btn">
+        ← Back to Dashboard
+    </a>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer class="footer">
+
     <strong>The Literary Haven.</strong>
 
     <p style="margin-top:9px;">
         © 2026 The Literary Haven. Every book opens a new world.
     </p>
+
 </footer>
 
+<!-- SEARCH AND FILTER SCRIPT -->
+
 <script>
+
 const searchInput = document.getElementById('searchInput');
+
 const categoryFilter = document.getElementById('categoryFilter');
+
 const cards = document.querySelectorAll('.book-card');
+
 const emptyMessage = document.getElementById('emptyMessage');
 
 function filterBooks() {
+
     const search = searchInput.value.toLowerCase().trim();
+
     const category = categoryFilter.value.toLowerCase();
 
     let visibleCount = 0;
 
     cards.forEach(card => {
+
         const title = card.dataset.title.toLowerCase();
+
         const author = card.dataset.author.toLowerCase();
+
         const cardCategory = card.dataset.category.toLowerCase();
 
         const matchesSearch =
@@ -670,16 +723,23 @@ function filterBooks() {
 
         card.style.display = show ? 'block' : 'none';
 
-        if (show) visibleCount++;
+        if (show) {
+            visibleCount++;
+        }
+
     });
 
     emptyMessage.style.display =
         visibleCount === 0 ? 'block' : 'none';
+
 }
 
 searchInput.addEventListener('input', filterBooks);
+
 categoryFilter.addEventListener('change', filterBooks);
+
 </script>
 
 </body>
 </html>
+
