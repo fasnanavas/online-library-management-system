@@ -169,7 +169,7 @@ body {
     background: #FFFCF7;
     border: 1px solid #E8D9CA;
     border-radius: 14px;
-    padding: 24px;
+    padding: 18px;
     transition: 0.3s;
     min-width: 0;
 }
@@ -181,14 +181,26 @@ body {
 }
 
 .book-cover {
-    height: 145px;
+    height: 270px;
+    width: 100%;
     border-radius: 10px;
     background: #F0E2D3;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 55px;
+    overflow: hidden;
     margin-bottom: 20px;
+}
+
+.book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.cover-fallback {
+    font-size: 55px;
 }
 
 .category {
@@ -293,6 +305,23 @@ body {
     .container {
         margin: 30px auto;
     }
+
+    .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .book-card {
+        padding: 12px;
+    }
+
+    .book-cover {
+        height: 190px;
+    }
+
+    .book-card h3 {
+        font-size: 17px;
+    }
 }
 </style>
 </head>
@@ -322,6 +351,7 @@ body {
             <h2>Our Book Collection</h2>
             <p>Browse the books available in your digital library.</p>
         </div>
+
         <p><?php echo count($books); ?> Books in Collection</p>
     </div>
 
@@ -338,7 +368,7 @@ body {
             <option value="">All Categories</option>
 
             <?php foreach ($categories as $category) { ?>
-                <option value="<?php echo htmlspecialchars($category); ?>">
+                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES); ?>">
                     <?php echo htmlspecialchars($category); ?>
                 </option>
             <?php } ?>
@@ -350,6 +380,11 @@ body {
 
         <?php foreach ($books as $row) {
             $available = (int)$row['available_copies'];
+
+            $title = $row['title'];
+            $coverUrl = "https://covers.openlibrary.org/b/title/"
+                      . rawurlencode($title)
+                      . "-L.jpg?default=false";
         ?>
 
         <article
@@ -359,7 +394,18 @@ body {
             data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES); ?>"
         >
 
-            <div class="book-cover">📖</div>
+            <div class="book-cover">
+
+                <img
+                    src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES); ?>"
+                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES); ?> book cover"
+                    loading="lazy"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                >
+
+                <span class="cover-fallback" style="display:none;">📖</span>
+
+            </div>
 
             <span class="category">
                 <?php echo htmlspecialchars($row['category']); ?>
@@ -372,6 +418,7 @@ body {
             </p>
 
             <div class="book-info">
+
                 <span class="book-id">
                     Book #<?php echo htmlspecialchars($row['book_id']); ?>
                 </span>
@@ -385,6 +432,7 @@ body {
                         Unavailable
                     </span>
                 <?php } ?>
+
             </div>
 
         </article>
