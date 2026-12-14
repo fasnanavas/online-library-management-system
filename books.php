@@ -13,7 +13,7 @@ while ($row = $result->fetch_assoc()) {
 $categories = array_unique(array_filter(array_column($books, 'category')));
 sort($categories);
 
-// Special book cover ISBNs
+// Special ISBN covers
 $specialCovers = [
     "Harry Potter and the Philosophers Stone" => "9780747532699",
     "Harry Potter and the Philosopher's Stone" => "9780747532699"
@@ -41,6 +41,7 @@ function getBookCover($title, $specialCovers) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
+
 * {
     margin: 0;
     padding: 0;
@@ -60,11 +61,16 @@ function getBookCover($title, $specialCovers) {
 body {
     font-family: 'DM Sans', sans-serif;
     color: var(--text);
-    background:
-        radial-gradient(ellipse at 10% 15%, rgba(212,174,120,.18), transparent 35%),
-        radial-gradient(ellipse at 90% 55%, rgba(112,44,66,.08), transparent 35%),
-        var(--cream);
     min-height: 100vh;
+
+    /* LIBRARY PHOTO BACKGROUND */
+    background:
+        linear-gradient(
+            rgba(248, 240, 229, 0.84),
+            rgba(248, 240, 229, 0.90)
+        ),
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66')
+        center center / cover fixed;
 }
 
 /* NAVBAR */
@@ -86,7 +92,6 @@ body {
     font-family: 'Playfair Display', serif;
     font-size: 26px;
     font-weight: 700;
-    letter-spacing: .5px;
 }
 
 .brand span {
@@ -120,8 +125,13 @@ body {
     text-align: center;
     padding: 90px 20px 85px;
     background:
-        linear-gradient(115deg, rgba(63,23,40,.97), rgba(112,44,66,.94)),
-        #702C42;
+        linear-gradient(
+            115deg,
+            rgba(63,23,40,.94),
+            rgba(112,44,66,.88)
+        ),
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66')
+        center center / cover;
     color: white;
 }
 
@@ -268,7 +278,8 @@ body {
 }
 
 .book-card {
-    background: var(--white);
+    background: rgba(255,252,247,.96);
+    backdrop-filter: blur(8px);
     border: 1px solid #EADBCD;
     border-radius: 17px;
     padding: 17px;
@@ -278,7 +289,7 @@ body {
 
 .book-card:hover {
     transform: translateY(-9px);
-    box-shadow: 0 18px 38px rgba(78,30,49,.13);
+    box-shadow: 0 18px 38px rgba(78,30,49,.16);
     border-color: var(--gold);
 }
 
@@ -291,7 +302,6 @@ body {
     align-items: center;
     overflow: hidden;
     margin-bottom: 19px;
-    position: relative;
 }
 
 .book-cover img {
@@ -422,7 +432,7 @@ body {
     font-family: 'Playfair Display', serif;
 }
 
-/* RESPONSIVE */
+/* MOBILE */
 
 @media(max-width: 650px) {
     .navbar {
@@ -486,6 +496,7 @@ body {
         height: 260px;
     }
 }
+
 </style>
 </head>
 
@@ -525,7 +536,7 @@ body {
         </div>
 
         <div class="book-count">
-            <?php echo count($books); ?> BOOKS AVAILABLE IN COLLECTION
+            <?php echo count($books); ?> BOOKS IN COLLECTION
         </div>
     </div>
 
@@ -626,6 +637,7 @@ body {
 
 <footer class="footer">
     <strong>The Literary Haven.</strong>
+
     <p style="margin-top:9px;">
         © 2026 The Literary Haven. Every book opens a new world.
     </p>
@@ -671,4 +683,3 @@ categoryFilter.addEventListener('change', filterBooks);
 
 </body>
 </html>
-
