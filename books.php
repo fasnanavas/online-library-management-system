@@ -10,9 +10,7 @@ while ($row = $result->fetch_assoc()) {
     $books[] = $row;
 }
 
-$categories = array_unique(
-    array_filter(array_column($books, 'category'))
-);
+$categories = array_unique(array_filter(array_column($books, 'category')));
 sort($categories);
 
 $specialCovers = [
@@ -23,7 +21,7 @@ $specialCovers = [
 function getBookCover($title, $specialCovers) {
     if (isset($specialCovers[$title])) {
         return "https://covers.openlibrary.org/b/isbn/"
-             . $specialCovers[$title] . "-L.jpg?default=false";
+             . $specialCovers[$title] . "-L.jpg";
     }
 
     return "https://covers.openlibrary.org/b/title/"
@@ -34,6 +32,7 @@ function getBookCover($title, $specialCovers) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -42,15 +41,6 @@ function getBookCover($title, $specialCovers) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
-:root {
-    --burgundy: #702C42;
-    --dark: #4E1E31;
-    --cream: #F8EBDD;
-    --white: #FFFCF7;
-    --gold: #D4AE78;
-    --text: #482832;
-    --muted: #927C76;
-}
 
 * {
     margin: 0;
@@ -58,34 +48,51 @@ function getBookCover($title, $specialCovers) {
     box-sizing: border-box;
 }
 
+:root {
+    --cream: #F7F0E5;
+    --white: #FFFCF7;
+    --brown: #49382E;
+    --dark-brown: #30241F;
+    --gold: #B8915E;
+    --burgundy: #702C42;
+    --muted: #89796F;
+}
+
+/* MAIN BACKGROUND */
+
 body {
     font-family: 'DM Sans', sans-serif;
-    color: var(--text);
+    color: var(--brown);
     background:
-        radial-gradient(ellipse at top left, #FFF8ED, transparent 45%),
-        linear-gradient(135deg, #F8EBDD, #F5E3D0, #FFF5E8);
+        linear-gradient(
+            rgba(248, 241, 230, 0.91),
+            rgba(248, 241, 230, 0.95)
+        ),
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2000&q=85')
+        center center / cover fixed;
     min-height: 100vh;
 }
 
 /* NAVIGATION */
 
 .navbar {
-    background: linear-gradient(100deg, #49172C, #791D3A, #50182E);
-    color: white;
-    padding: 18px 8%;
+    background: rgba(255, 252, 247, 0.96);
+    backdrop-filter: blur(12px);
+    padding: 20px 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
-    border-bottom: 1px solid rgba(212,174,120,.6);
+    border-bottom: 1px solid #E8DCCB;
+    box-shadow: 0 3px 15px rgba(60, 40, 25, 0.05);
 }
 
 .brand {
+    color: var(--brown);
     font-family: 'Playfair Display', serif;
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 700;
-    color: #FFF5E8;
 }
 
 .brand span {
@@ -94,108 +101,99 @@ body {
 
 .nav-links {
     display: flex;
+    align-items: center;
     gap: 28px;
     flex-wrap: wrap;
 }
 
 .nav-links a {
+    color: var(--brown);
     text-decoration: none;
-    color: white;
     font-size: 13px;
     font-weight: 600;
     transition: .3s;
 }
 
 .nav-links a:hover {
-    color: var(--gold);
+    color: var(--burgundy);
 }
 
-/* HERO BACKGROUND IMAGE */
+/* HERO SECTION WITH LIBRARY PHOTO */
 
 .hero {
-    min-height: 310px;
-    padding: 65px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
     position: relative;
     overflow: hidden;
-    color: white;
-
+    text-align: center;
+    padding: 115px 20px;
     background:
         linear-gradient(
-            rgba(65, 17, 36, .35),
-            rgba(65, 17, 36, .48)
+            rgba(37, 29, 23, 0.52),
+            rgba(37, 29, 23, 0.67)
         ),
-        url('images/library-hero.png');
-
-    background-size: cover;
-    background-position: center 53%;
-    background-repeat: no-repeat;
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2000&q=85')
+        center center / cover no-repeat;
+    color: white;
 }
 
 .hero-content {
-    max-width: 760px;
-    position: relative;
-    z-index: 1;
+    max-width: 780px;
+    margin: auto;
 }
 
 .hero-label {
-    color: #E9C17F;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 5px;
+    color: #F2D5A5;
     text-transform: uppercase;
+    letter-spacing: 5px;
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .hero h1 {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(36px, 5vw, 59px);
-    line-height: 1.15;
-    margin: 17px 0;
-    text-shadow: 0 3px 15px rgba(0,0,0,.35);
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.2;
+    margin: 23px 0 18px;
 }
 
 .hero h1 em {
-    color: #E7B76D;
+    color: #F2D5A5;
 }
 
 .hero p {
-    font-family: 'Playfair Display', serif;
-    color: #FFF3E8;
-    font-size: 16px;
-    line-height: 1.8;
+    color: #F5EEE6;
+    line-height: 1.9;
+    font-size: 15px;
 }
 
-.hero-decoration {
-    width: 160px;
+.hero-line {
     height: 2px;
-    background: var(--gold);
-    margin: 25px auto 0;
+    width: 65px;
+    background: #D9B77E;
+    margin: 28px auto 0;
 }
 
-/* COLLECTION */
+/* MAIN CONTAINER */
 
 .container {
-    max-width: 1350px;
-    margin: 48px auto;
+    max-width: 1250px;
+    margin: 65px auto;
     padding: 0 35px;
-    position: relative;
 }
+
+/* SECTION HEADING */
 
 .section-heading {
     display: flex;
     justify-content: space-between;
     align-items: end;
-    flex-wrap: wrap;
     gap: 20px;
-    margin-bottom: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
 }
 
 .section-heading h2 {
+    color: var(--brown);
     font-family: 'Playfair Display', serif;
-    color: var(--burgundy);
     font-size: 35px;
 }
 
@@ -206,33 +204,33 @@ body {
 }
 
 .book-count {
-    color: var(--burgundy);
-    background: #F4D9B8;
-    border: 1px solid #E8C99F;
+    background: #EFE2D0;
+    border: 1px solid #E1CEB5;
+    padding: 12px 19px;
     border-radius: 30px;
-    padding: 12px 18px;
-    font-size: 12px;
+    color: var(--brown);
     font-weight: 700;
+    font-size: 12px;
 }
 
-/* SEARCH AND CATEGORY */
+/* SEARCH AND FILTER */
 
 .filters {
     display: flex;
     gap: 14px;
+    margin-bottom: 35px;
     flex-wrap: wrap;
-    margin-bottom: 27px;
 }
 
 .search-box,
 .category-select {
-    border: 1px solid #E8CDB6;
+    padding: 16px 19px;
+    border: 1px solid #E4D8C9;
     border-radius: 12px;
     background: #FFFCF7;
-    padding: 15px 18px;
+    color: var(--brown);
     font-family: inherit;
     font-size: 13px;
-    color: var(--text);
     outline: none;
     transition: .3s;
 }
@@ -248,117 +246,127 @@ body {
 
 .search-box:focus,
 .category-select:focus {
-    border-color: var(--burgundy);
-    box-shadow: 0 0 0 3px rgba(112,44,66,.09);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184, 145, 94, .13);
 }
 
 /* BOOK GRID */
 
 .book-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 17px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
 }
 
+/* BOOK CARD */
+
 .book-card {
-    background: rgba(255,252,247,.95);
-    border: 1px solid #EAD2BD;
+    background: rgba(255, 252, 247, 0.97);
+    border: 1px solid #E9DDCE;
     border-radius: 17px;
-    padding: 13px;
+    padding: 17px;
+    transition: .35s;
     min-width: 0;
-    box-shadow: 0 5px 15px rgba(94,49,42,.06);
-    transition: .3s;
+    box-shadow: 0 5px 18px rgba(60, 40, 25, 0.05);
 }
 
 .book-card:hover {
-    transform: translateY(-7px);
-    box-shadow: 0 15px 30px rgba(78,30,49,.14);
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(60, 40, 25, 0.13);
     border-color: var(--gold);
 }
 
+/* BOOK COVER */
+
 .book-cover {
-    height: 215px;
-    background: linear-gradient(145deg, #EEDCC7, #FFF4E6);
-    border-radius: 10px;
-    overflow: hidden;
+    height: 285px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #EAD9C4, #F8EEE1);
     display: flex;
-    align-items: center;
     justify-content: center;
-    margin-bottom: 14px;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 19px;
 }
 
 .book-cover img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    padding: 5px;
+    padding: 7px;
     transition: transform .4s;
 }
 
 .book-card:hover .book-cover img {
-    transform: scale(1.05);
+    transform: scale(1.04);
 }
 
 .cover-fallback {
     text-align: center;
-    font-size: 48px;
-    color: var(--burgundy);
+    color: var(--brown);
+    font-size: 50px;
 }
 
 .cover-fallback small {
     display: block;
-    font-size: 12px;
     font-family: 'Playfair Display', serif;
-    padding: 8px;
+    font-size: 14px;
+    padding: 10px;
 }
+
+/* CATEGORY */
 
 .category {
     display: inline-block;
-    padding: 5px 10px;
-    background: #F2DFE0;
     color: var(--burgundy);
-    border-radius: 25px;
+    background: #F2E7E5;
+    padding: 7px 12px;
+    border-radius: 30px;
     font-size: 10px;
     font-weight: 700;
-    margin-bottom: 10px;
+    margin-bottom: 13px;
 }
 
+/* BOOK DETAILS */
+
 .book-card h3 {
-    color: var(--burgundy);
+    color: var(--brown);
     font-family: 'Playfair Display', serif;
-    font-size: 17px;
-    line-height: 1.35;
-    min-height: 44px;
+    font-size: 21px;
+    line-height: 1.4;
+    margin-bottom: 9px;
     overflow-wrap: anywhere;
 }
 
 .author {
-    font-size: 12px;
     color: var(--muted);
-    margin: 7px 0 14px;
-    min-height: 18px;
+    font-size: 13px;
+    margin-bottom: 19px;
+    min-height: 20px;
 }
 
 .book-info {
-    border-top: 1px solid #EEE0D2;
-    padding-top: 12px;
+    border-top: 1px solid #EEE3D9;
+    padding-top: 15px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .book-id {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
 }
+
+/* AVAILABILITY */
 
 .stock {
     color: #39734D;
     background: #E5F1E7;
-    border-radius: 20px;
-    padding: 6px 9px;
+    padding: 7px 10px;
+    border-radius: 30px;
     font-size: 10px;
     font-weight: 700;
 }
@@ -368,87 +376,65 @@ body {
     background: #F8E4E5;
 }
 
-/* EMPTY SEARCH */
+/* EMPTY MESSAGE */
 
 .empty-message {
-    grid-column: 1 / -1;
     text-align: center;
-    background: var(--white);
-    border-radius: 15px;
-    padding: 50px;
+    padding: 60px 15px;
     color: var(--muted);
+    background: #FFFCF7;
+    border-radius: 15px;
+    grid-column: 1 / -1;
 }
 
-/* BUTTON */
+/* BACK BUTTON */
 
 .back-btn {
-    display: block;
-    width: fit-content;
-    margin: 35px auto 0;
-    padding: 13px 25px;
-    background: linear-gradient(110deg, #8D304C, #601C35);
-    border: 1px solid #C38C62;
+    display: inline-block;
+    margin-top: 45px;
+    padding: 14px 25px;
+    background: var(--burgundy);
     color: white;
     text-decoration: none;
-    border-radius: 30px;
-    font-weight: 700;
+    border-radius: 9px;
     font-size: 13px;
-    box-shadow: 0 5px 12px rgba(78,30,49,.2);
+    font-weight: 700;
     transition: .3s;
 }
 
 .back-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 9px 18px rgba(78,30,49,.25);
+    background: #512031;
+    transform: translateY(-2px);
 }
 
 /* FOOTER */
 
 .footer {
-    background: linear-gradient(100deg, #4C172C, #791D3A, #4C172C);
-    color: #F6E5D0;
+    background: #EDE1D1;
+    border-top: 1px solid #DFCFBB;
+    color: var(--muted);
     text-align: center;
-    padding: 25px 15px;
-    margin-top: 55px;
-    border-top: 2px solid #C99A5F;
-    font-family: 'Playfair Display', serif;
+    padding: 32px 15px;
+    margin-top: 70px;
+    font-size: 12px;
 }
 
 .footer strong {
-    color: var(--gold);
+    color: var(--brown);
+    font-family: 'Playfair Display', serif;
     font-size: 18px;
 }
 
-.footer p {
-    margin-top: 8px;
-    font-size: 13px;
-}
+/* MOBILE RESPONSIVE */
 
-/* RESPONSIVE */
+@media(max-width: 650px) {
 
-@media(max-width: 1100px) {
-    .book-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media(max-width: 850px) {
-    .book-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .container {
-        padding: 0 20px;
-    }
-}
-
-@media(max-width: 600px) {
     .navbar {
         padding: 18px 6%;
     }
 
     .brand {
-        font-size: 21px;
+        font-size: 22px;
     }
 
     .nav-links {
@@ -456,44 +442,33 @@ body {
     }
 
     .hero {
-        min-height: 280px;
-        padding: 55px 18px;
-        background-position: center;
-    }
-
-    .hero-label {
-        letter-spacing: 3px;
-        font-size: 10px;
-    }
-
-    .hero p {
-        font-size: 13px;
+        padding: 75px 20px;
     }
 
     .container {
-        margin: 35px auto;
-        padding: 0 13px;
+        margin: 40px auto;
+        padding: 0 16px;
     }
 
     .section-heading h2 {
-        font-size: 28px;
+        font-size: 27px;
     }
 
     .book-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 13px;
     }
 
     .book-card {
-        padding: 10px;
+        padding: 11px;
     }
 
     .book-cover {
-        height: 180px;
+        height: 190px;
     }
 
     .book-card h3 {
-        font-size: 15px;
+        font-size: 17px;
     }
 
     .author {
@@ -501,60 +476,83 @@ body {
     }
 }
 
-@media(max-width: 350px) {
+@media(max-width: 360px) {
     .book-grid {
         grid-template-columns: 1fr;
     }
 
     .book-cover {
-        height: 250px;
+        height: 260px;
     }
 }
+
 </style>
 </head>
 
 <body>
 
+<!-- NAVBAR -->
+
 <nav class="navbar">
-    <div class="brand">📖 The Literary <span>Haven.</span></div>
+
+    <div class="brand">
+        The Literary <span>Haven.</span>
+    </div>
 
     <div class="nav-links">
         <a href="dashboard.php">Dashboard</a>
         <a href="my-books.php">My Books</a>
         <a href="logout.php">Logout ↗</a>
     </div>
+
 </nav>
 
+<!-- HERO -->
+
 <section class="hero">
+
     <div class="hero-content">
-        <div class="hero-label">✦ A World Between Pages ✦</div>
+
+        <span class="hero-label">
+            A World Between Pages
+        </span>
 
         <h1>
-            Discover Your Next<br>
-            <em>Favourite Story</em>
+            Discover Your Next <em>Favourite Story</em>
         </h1>
 
         <p>
-            Explore a carefully curated collection of stories,<br>
+            Explore a beautiful collection of stories,
             knowledge and inspiration. Your next adventure begins here.
         </p>
 
-        <div class="hero-decoration"></div>
+        <div class="hero-line"></div>
+
     </div>
+
 </section>
+
+<!-- BOOK COLLECTION -->
 
 <main class="container">
 
     <div class="section-heading">
+
         <div>
             <h2>Our Book Collection</h2>
-            <p>Find a book, follow your curiosity and let every page inspire you.</p>
+
+            <p>
+                Find a book, follow your curiosity and let every page inspire you.
+            </p>
         </div>
 
         <div class="book-count">
-            📖 <?php echo count($books); ?> BOOKS IN COLLECTION
+            <?php echo count($books); ?> BOOKS IN COLLECTION
         </div>
+
     </div>
+
+    <!-- SEARCH AND CATEGORY FILTER -->
 
     <div class="filters">
 
@@ -562,27 +560,35 @@ body {
             type="text"
             id="searchInput"
             class="search-box"
-            placeholder="⌕  Search by book title or author..."
+            placeholder="Search by book title or author..."
         >
 
         <select id="categoryFilter" class="category-select">
-            <option value="">▦ &nbsp; All Categories</option>
+
+            <option value="">All Categories</option>
 
             <?php foreach ($categories as $category) { ?>
+
                 <option value="<?php echo htmlspecialchars($category, ENT_QUOTES); ?>">
                     <?php echo htmlspecialchars($category); ?>
                 </option>
+
             <?php } ?>
+
         </select>
 
     </div>
 
+    <!-- BOOK CARDS -->
+
     <div class="book-grid" id="bookGrid">
 
         <?php foreach ($books as $row) {
+
             $available = (int)$row['available_copies'];
             $title = $row['title'];
             $coverUrl = getBookCover($title, $specialCovers);
+
         ?>
 
         <article
@@ -603,7 +609,9 @@ body {
 
                 <div class="cover-fallback" style="display:none;">
                     📖
-                    <small><?php echo htmlspecialchars($title); ?></small>
+                    <small>
+                        <?php echo htmlspecialchars($title); ?>
+                    </small>
                 </div>
 
             </div>
@@ -612,7 +620,9 @@ body {
                 <?php echo htmlspecialchars($row['category']); ?>
             </span>
 
-            <h3><?php echo htmlspecialchars($row['title']); ?></h3>
+            <h3>
+                <?php echo htmlspecialchars($row['title']); ?>
+            </h3>
 
             <p class="author">
                 By <?php echo htmlspecialchars($row['author']); ?>
@@ -625,13 +635,17 @@ body {
                 </span>
 
                 <?php if ($available > 0) { ?>
+
                     <span class="stock">
                         <?php echo $available; ?> Available
                     </span>
+
                 <?php } else { ?>
+
                     <span class="stock unavailable">
                         Unavailable
                     </span>
+
                 <?php } ?>
 
             </div>
@@ -641,36 +655,51 @@ body {
         <?php } ?>
 
         <div class="empty-message" id="emptyMessage" style="display:none;">
+
             <h3>No books found</h3>
+
             <p>Try another title, author or category.</p>
+
         </div>
 
     </div>
 
     <a href="dashboard.php" class="back-btn">
-        ← &nbsp; Back to Dashboard
+        ← Back to Dashboard
     </a>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer class="footer">
-    <strong>📖 The Literary Haven.</strong>
-    <p>© 2026 The Literary Haven. Every book opens a new world.</p>
+
+    <strong>The Literary Haven.</strong>
+
+    <p style="margin-top:9px;">
+        © 2026 The Literary Haven. Every book opens a new world.
+    </p>
+
 </footer>
 
+<!-- SEARCH FUNCTION -->
+
 <script>
+
 const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
 const cards = document.querySelectorAll('.book-card');
 const emptyMessage = document.getElementById('emptyMessage');
 
 function filterBooks() {
+
     const search = searchInput.value.toLowerCase().trim();
     const category = categoryFilter.value.toLowerCase();
 
     let visibleCount = 0;
 
     cards.forEach(card => {
+
         const title = card.dataset.title.toLowerCase();
         const author = card.dataset.author.toLowerCase();
         const cardCategory = card.dataset.category.toLowerCase();
@@ -685,18 +714,22 @@ function filterBooks() {
 
         card.style.display = show ? 'block' : 'none';
 
-        if (show) visibleCount++;
+        if (show) {
+            visibleCount++;
+        }
+
     });
 
     emptyMessage.style.display =
         visibleCount === 0 ? 'block' : 'none';
+
 }
 
 searchInput.addEventListener('input', filterBooks);
 categoryFilter.addEventListener('change', filterBooks);
+
 </script>
 
 </body>
 </html>
-
 
