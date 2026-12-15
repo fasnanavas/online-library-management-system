@@ -752,6 +752,7 @@ body {
                 <?php } ?>
 
             </div>
+    
 
         </article>
 
@@ -849,6 +850,8 @@ function normalizeText(value) {
 
 }
 
+
+
 async function loadBookCover(card) {
 
     const title = card.dataset.title;
@@ -862,80 +865,70 @@ async function loadBookCover(card) {
         const apiURL =
             'https://openlibrary.org/search.json?title=' +
             encodeURIComponent(title) +
-            '&limit=20&fields=title,author_name,cover_i';
+            '&author=' +
+            encodeURIComponent(author) +
+            '&limit=30&fields=title,author_name,cover_i';
 
         const response = await fetch(apiURL);
 
         if (!response.ok) {
-            throw new Error('Open Library API request failed');
+            throw new Error('API request failed');
         }
 
         const data = await response.json();
 
-        const wantedTitle = normalizeText(title);
-        const wantedAuthor = normalizeText(author);
+        const normalize = value =>
+            value.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-        const matchingBooks = (data.docs || []).filter(book => {
+        const wantedTitle = normalize(title);
+        const wantedAuthor = normalize(author);
 
-            return normalizeText(book.title || '') === wantedTitle;
+        const results = (data.docs || []).filter(book => {
 
-        });
+            const bookTitle = normalize(book.title || '');
 
-        if (matchingBooks.length === 0) {
-            throw new Error('Matching book not found');
-        }
+            const authorMatch = (book.author_name || []).some(name => {
+                const bookAuthor = normalize(name);
 
-        // Prefer matching author when possible.
-        let selectedBook = matchingBooks.find(book => {
-
-            return (book.author_name || []).some(bookAuthor => {
-
-                return normalizeText(bookAuthor).includes(wantedAuthor) ||
-                       wantedAuthor.includes(normalizeText(bookAuthor));
-
+                return bookAuthor.includes(wantedAuthor) ||
+                       wantedAuthor.includes(bookAuthor);
             });
 
+            return bookTitle === wantedTitle &&
+                   authorMatch &&
+                   book.cover_i;
+
         });
 
-        // If author is not an exact match, use the exact-title result.
-        if (!selectedBook) {
-            selectedBook = matchingBooks.find(book => book.cover_i);
+        if (results.length === 0) {
+            throw new Error('Matching cover not found');
         }
 
-        if (!selectedBook || !selectedBook.cover_i) {
-            throw new Error('Cover image not available');
-        }
-
-        const coverURL =
-            'https://covers.openlibrary.org/b/id/' +
-            selectedBook.cover_i +
-            '-L.jpg';
+        const coverID = results[0].cover_i;
 
         img.onload = function() {
-
             img.style.display = 'block';
             fallback.style.display = 'none';
-
         };
 
         img.onerror = function() {
-
             img.style.display = 'none';
             fallback.style.display = 'flex';
-
         };
 
-        img.src = coverURL;
+        img.src =
+            'https://covers.openlibrary.org/b/id/' +
+            coverID +
+            '-L.jpg';
 
     } catch (error) {
 
-        console.log('Cover not available for:', title, error);
+        console.log('Cover unavailable:', title, error);
 
         img.style.display = 'none';
         fallback.style.display = 'flex';
 
     }
-
 }
 
 
