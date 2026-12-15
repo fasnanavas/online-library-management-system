@@ -2,12 +2,7 @@
 <?php
 require '/var/www/library-config/db.php';
 
-/* FETCH ALL BOOKS */
 $result = $conn->query("SELECT * FROM books ORDER BY book_id ASC");
-
-if (!$result) {
-    die("Unable to load books. Please try again later.");
-}
 
 $books = [];
 
@@ -15,12 +10,15 @@ while ($row = $result->fetch_assoc()) {
     $books[] = $row;
 }
 
-/* FETCH CATEGORIES */
 $categories = array_unique(
     array_filter(array_column($books, 'category'))
 );
 
 sort($categories);
+
+function e($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
 ?>
 
 <!DOCTYPE html>
@@ -176,7 +174,7 @@ body {
     margin: 0 auto 55px;
     padding: 35px;
 
-    background: rgba(255, 249, 241, 0.95);
+    background: rgba(255, 249, 241, 0.93);
 
     border: 1px solid rgba(255,255,255,.65);
     border-radius: 23px;
@@ -213,8 +211,10 @@ body {
     background: #F3E0CB;
     color: var(--burgundy);
     border: 1px solid #E8C9A8;
+
     padding: 13px 19px;
     border-radius: 30px;
+
     font-size: 12px;
     font-weight: 700;
 }
@@ -231,12 +231,16 @@ body {
 .search-box,
 .category-select {
     padding: 15px 18px;
+
     border: 1px solid #DDC5B2;
     border-radius: 12px;
+
     background: rgba(255,255,255,.90);
     color: var(--text);
+
     font-family: inherit;
     font-size: 13px;
+
     outline: none;
     transition: .3s;
 }
@@ -267,11 +271,14 @@ body {
 /* BOOK CARD */
 
 .book-card {
-    background: rgba(255,252,247,.98);
+    background: rgba(255,252,247,.96);
+
     border: 1px solid #E8D5C4;
     border-radius: 18px;
+
     padding: 16px;
     min-width: 0;
+
     transition: .35s;
     box-shadow: 0 5px 15px rgba(75, 35, 35, .05);
 }
@@ -282,12 +289,14 @@ body {
     box-shadow: 0 16px 30px rgba(75, 35, 35, .15);
 }
 
-/* BOOK COVER */
+/* BOOK IMAGE */
 
 .book-cover {
     height: 260px;
     width: 100%;
+
     background: linear-gradient(145deg, #EBD9C5, #F8EEE2);
+
     border-radius: 12px;
     overflow: hidden;
 
@@ -296,6 +305,7 @@ body {
     align-items: center;
 
     margin-bottom: 16px;
+    position: relative;
 }
 
 .book-cover img {
@@ -304,6 +314,7 @@ body {
     object-fit: contain;
     padding: 6px;
     transition: transform .4s;
+    display: none;
 }
 
 .book-card:hover .book-cover img {
@@ -311,28 +322,43 @@ body {
 }
 
 .cover-fallback {
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
     text-align: center;
     color: var(--burgundy);
+    background: linear-gradient(145deg, #EBD9C5, #F8EEE2);
+}
+
+.cover-fallback .book-icon {
     font-size: 48px;
-    padding: 12px;
-    overflow-wrap: anywhere;
+    margin-bottom: 12px;
 }
 
 .cover-fallback small {
-    display: block;
     font-family: 'Playfair Display', serif;
-    font-size: 13px;
-    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 700;
 }
 
 /* BOOK DETAILS */
 
 .category {
     display: inline-block;
+
     color: var(--burgundy);
     background: #F5E1DD;
+
     padding: 6px 12px;
     border-radius: 25px;
+
     font-size: 10px;
     font-weight: 700;
     margin-bottom: 11px;
@@ -373,8 +399,10 @@ body {
 .stock {
     color: #28653C;
     background: #E2F0E3;
+
     padding: 7px 10px;
     border-radius: 25px;
+
     font-size: 10px;
     font-weight: 700;
 }
@@ -389,8 +417,10 @@ body {
 .empty-message {
     text-align: center;
     padding: 55px 15px;
+
     color: var(--muted);
     background: white;
+
     border-radius: 15px;
     grid-column: 1 / -1;
 }
@@ -406,14 +436,19 @@ body {
 
 .back-btn {
     display: inline-block;
+
     margin-top: 30px;
     padding: 14px 24px;
+
     background: var(--burgundy);
     color: white;
+
     text-decoration: none;
     border-radius: 9px;
+
     font-size: 13px;
     font-weight: 700;
+
     transition: .3s;
 }
 
@@ -427,8 +462,10 @@ body {
 .footer {
     background: rgba(65, 24, 39, .97);
     color: #EADADA;
+
     text-align: center;
     padding: 27px 15px;
+
     font-size: 12px;
 }
 
@@ -619,7 +656,7 @@ body {
             type="text"
             id="searchInput"
             class="search-box"
-            placeholder="⌕ Search by book title or author..."
+            placeholder="⌕  Search by book title or author..."
         >
 
         <select id="categoryFilter" class="category-select">
@@ -628,8 +665,8 @@ body {
 
             <?php foreach ($categories as $category) { ?>
 
-                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>">
-                    <?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>
+                <option value="<?php echo e($category); ?>">
+                    <?php echo e($category); ?>
                 </option>
 
             <?php } ?>
@@ -652,12 +689,9 @@ body {
 
         <article
             class="book-card"
-
-            data-title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
-
-            data-author="<?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>"
-
-            data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8'); ?>"
+            data-title="<?php echo e($title); ?>"
+            data-author="<?php echo e($author); ?>"
+            data-category="<?php echo e($row['category']); ?>"
         >
 
             <!-- BOOK COVER -->
@@ -666,27 +700,13 @@ body {
 
                 <img
                     class="book-cover-image"
-
-                    data-title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
-
-                    data-author="<?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>"
-
-                    src=""
-
-                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> book cover"
-
+                    alt="<?php echo e($title); ?> book cover"
                     loading="lazy"
-
-                    style="display:none;"
-
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 >
 
                 <div class="cover-fallback">
-                    📖
-                    <small>
-                        <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>
-                    </small>
+                    <span class="book-icon">📖</span>
+                    <small><?php echo e($title); ?></small>
                 </div>
 
             </div>
@@ -694,19 +714,19 @@ body {
             <!-- CATEGORY -->
 
             <span class="category">
-                <?php echo htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8'); ?>
+                <?php echo e($row['category']); ?>
             </span>
 
             <!-- TITLE -->
 
             <h3>
-                <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>
+                <?php echo e($title); ?>
             </h3>
 
             <!-- AUTHOR -->
 
             <p class="author">
-                By <?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>
+                By <?php echo e($author); ?>
             </p>
 
             <!-- AVAILABILITY -->
@@ -714,7 +734,7 @@ body {
             <div class="book-info">
 
                 <span class="book-id">
-                    Book #<?php echo (int)$row['book_id']; ?>
+                    Book #<?php echo e($row['book_id']); ?>
                 </span>
 
                 <?php if ($available > 0) { ?>
@@ -770,16 +790,16 @@ body {
 
 </footer>
 
-<!-- SEARCH, FILTER AND COVER SCRIPT -->
+<!-- SEARCH AND COVER IMAGE SCRIPT -->
 
 <script>
+
+/* BOOK SEARCH */
 
 const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
 const cards = document.querySelectorAll('.book-card');
 const emptyMessage = document.getElementById('emptyMessage');
-
-/* SEARCH AND CATEGORY FILTER */
 
 function filterBooks() {
 
@@ -819,121 +839,120 @@ searchInput.addEventListener('input', filterBooks);
 categoryFilter.addEventListener('change', filterBooks);
 
 
-/* NORMALIZE TEXT FOR COVER MATCHING */
+/* BOOK COVER IMAGE LOADING */
 
-function normalizeText(text) {
+function normalizeText(value) {
 
-    return text
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+    return value
         .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
+        .replace(/[^a-z0-9]/g, '');
 
 }
 
+async function loadBookCover(card) {
 
-/* LOAD MATCHING BOOK COVERS */
+    const title = card.dataset.title;
+    const author = card.dataset.author;
 
-async function loadMatchingCovers() {
+    const img = card.querySelector('.book-cover-image');
+    const fallback = card.querySelector('.cover-fallback');
 
-    const images = document.querySelectorAll('.book-cover-image');
+    try {
 
-    const aliases = {
-        "harry potter and the philosophers stone":
-        "Harry Potter and the Philosopher's Stone"
-    };
+        const apiURL =
+            'https://openlibrary.org/search.json?title=' +
+            encodeURIComponent(title) +
+            '&limit=20&fields=title,author_name,cover_i';
 
-    for (const img of images) {
+        const response = await fetch(apiURL);
 
-        const title = img.dataset.title;
-        const author = img.dataset.author;
+        if (!response.ok) {
+            throw new Error('Open Library API request failed');
+        }
 
-        const searchTitle =
-            aliases[title.toLowerCase()] || title;
+        const data = await response.json();
 
-        try {
+        const wantedTitle = normalizeText(title);
+        const wantedAuthor = normalizeText(author);
 
-            const url =
-                "https://openlibrary.org/search.json?title=" +
-                encodeURIComponent(searchTitle) +
-                "&author=" +
-                encodeURIComponent(author) +
-                "&limit=10&fields=title,author_name,cover_i";
+        const matchingBooks = (data.docs || []).filter(book => {
 
-            const response = await fetch(url);
+            return normalizeText(book.title || '') === wantedTitle;
 
-            if (!response.ok) {
-                throw new Error("Book search failed");
-            }
+        });
 
-            const data = await response.json();
+        if (matchingBooks.length === 0) {
+            throw new Error('Matching book not found');
+        }
 
-            const wantedTitle = normalizeText(searchTitle);
-            const wantedAuthor = normalizeText(author);
+        // Prefer matching author when possible.
+        let selectedBook = matchingBooks.find(book => {
 
-            const match = data.docs.find(book => {
+            return (book.author_name || []).some(bookAuthor => {
 
-                if (!book.cover_i || !book.author_name) {
-                    return false;
-                }
-
-                const foundTitle = normalizeText(book.title);
-
-                const titleMatches =
-                    foundTitle === wantedTitle ||
-                    foundTitle.includes(wantedTitle) ||
-                    wantedTitle.includes(foundTitle);
-
-                const authorMatches = book.author_name.some(name => {
-
-                    const foundAuthor = normalizeText(name);
-
-                    return foundAuthor === wantedAuthor ||
-                        foundAuthor.includes(wantedAuthor) ||
-                        wantedAuthor.includes(foundAuthor);
-
-                });
-
-                return titleMatches && authorMatches;
+                return normalizeText(bookAuthor).includes(wantedAuthor) ||
+                       wantedAuthor.includes(normalizeText(bookAuthor));
 
             });
 
-            if (match) {
+        });
 
-                img.onload = function() {
-
-                    img.style.display = 'block';
-
-                    img.nextElementSibling.style.display = 'none';
-
-                };
-
-                img.src =
-                    "https://covers.openlibrary.org/b/id/" +
-                    match.cover_i + "-L.jpg";
-
-            } else {
-
-                img.nextElementSibling.style.display = 'block';
-
-            }
-
-        } catch (error) {
-
-            console.log("Cover unavailable:", title);
-
-            img.nextElementSibling.style.display = 'block';
-
+        // If author is not an exact match, use the exact-title result.
+        if (!selectedBook) {
+            selectedBook = matchingBooks.find(book => book.cover_i);
         }
 
-        // Small delay between requests
-        await new Promise(resolve => setTimeout(resolve, 500));
+        if (!selectedBook || !selectedBook.cover_i) {
+            throw new Error('Cover image not available');
+        }
+
+        const coverURL =
+            'https://covers.openlibrary.org/b/id/' +
+            selectedBook.cover_i +
+            '-L.jpg';
+
+        img.onload = function() {
+
+            img.style.display = 'block';
+            fallback.style.display = 'none';
+
+        };
+
+        img.onerror = function() {
+
+            img.style.display = 'none';
+            fallback.style.display = 'flex';
+
+        };
+
+        img.src = coverURL;
+
+    } catch (error) {
+
+        console.log('Cover not available for:', title, error);
+
+        img.style.display = 'none';
+        fallback.style.display = 'flex';
 
     }
 
 }
 
-loadMatchingCovers();
+
+/* LOAD ALL BOOK COVERS */
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    cards.forEach((card, index) => {
+
+        // Small delay between requests.
+        setTimeout(function() {
+            loadBookCover(card);
+        }, index * 300);
+
+    });
+
+});
 
 </script>
 
@@ -941,4 +960,6 @@ loadMatchingCovers();
 </html>
 
 
+
+   
 
