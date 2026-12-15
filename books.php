@@ -1,8 +1,7 @@
-
 <?php
 require '/var/www/library-config/db.php';
 
-$result = $conn->query("SELECT * FROM books ORDER BY book_id ASC");
+$result = $conn->query("SELECT * FROM books");
 
 $books = [];
 
@@ -10,14 +9,23 @@ while ($row = $result->fetch_assoc()) {
     $books[] = $row;
 }
 
-$categories = array_unique(
-    array_filter(array_column($books, 'category'))
-);
-
+$categories = array_unique(array_filter(array_column($books, 'category')));
 sort($categories);
 
-function e($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+// Special ISBN book covers
+$specialCovers = [
+    "Harry Potter and the Philosophers Stone" => "9780747532699",
+    "Harry Potter and the Philosopher's Stone" => "9780747532699"
+];
+
+function getBookCover($title, $specialCovers) {
+    if (isset($specialCovers[$title])) {
+        return "https://covers.openlibrary.org/b/isbn/"
+             . $specialCovers[$title] . "-L.jpg?default=false";
+    }
+
+    return "https://covers.openlibrary.org/b/title/"
+         . rawurlencode($title) . "-L.jpg?default=false";
 }
 ?>
 
@@ -305,7 +313,6 @@ body {
     align-items: center;
 
     margin-bottom: 16px;
-    position: relative;
 }
 
 .book-cover img {
@@ -314,7 +321,6 @@ body {
     object-fit: contain;
     padding: 6px;
     transition: transform .4s;
-    display: none;
 }
 
 .book-card:hover .book-cover img {
@@ -322,30 +328,17 @@ body {
 }
 
 .cover-fallback {
-    width: 100%;
-    height: 100%;
-    padding: 15px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
     text-align: center;
     color: var(--burgundy);
-    background: linear-gradient(145deg, #EBD9C5, #F8EEE2);
-}
-
-.cover-fallback .book-icon {
     font-size: 48px;
-    margin-bottom: 12px;
+    padding: 12px;
 }
 
 .cover-fallback small {
+    display: block;
     font-family: 'Playfair Display', serif;
-    font-size: 14px;
-    line-height: 1.5;
-    font-weight: 700;
+    font-size: 13px;
+    margin-top: 10px;
 }
 
 /* BOOK DETAILS */
@@ -665,8 +658,8 @@ body {
 
             <?php foreach ($categories as $category) { ?>
 
-                <option value="<?php echo e($category); ?>">
-                    <?php echo e($category); ?>
+                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES); ?>">
+                    <?php echo htmlspecialchars($category); ?>
                 </option>
 
             <?php } ?>
@@ -683,15 +676,18 @@ body {
 
             $available = (int)$row['available_copies'];
             $title = $row['title'];
-            $author = $row['author'];
 
+            $coverUrl = getBookCover($title, $specialCovers);
         ?>
 
         <article
             class="book-card"
-            data-title="<?php echo e($title); ?>"
-            data-author="<?php echo e($author); ?>"
-            data-category="<?php echo e($row['category']); ?>"
+
+            data-title="<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>"
+
+            data-author="<?php echo htmlspecialchars($row['author'], ENT_QUOTES); ?>"
+
+            data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES); ?>"
         >
 
             <!-- BOOK COVER -->
@@ -699,14 +695,21 @@ body {
             <div class="book-cover">
 
                 <img
-                    class="book-cover-image"
-                    alt="<?php echo e($title); ?> book cover"
+                    src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES); ?>"
+
+                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES); ?> book cover"
+
                     loading="lazy"
+
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 >
 
-                <div class="cover-fallback">
-                    <span class="book-icon">📖</span>
-                    <small><?php echo e($title); ?></small>
+                <div class="cover-fallback" style="display:none;">
+                    📖
+
+                    <small>
+                        <?php echo htmlspecialchars($title); ?>
+                    </small>
                 </div>
 
             </div>
@@ -714,19 +717,19 @@ body {
             <!-- CATEGORY -->
 
             <span class="category">
-                <?php echo e($row['category']); ?>
+                <?php echo htmlspecialchars($row['category']); ?>
             </span>
 
             <!-- TITLE -->
 
             <h3>
-                <?php echo e($title); ?>
+                <?php echo htmlspecialchars($row['title']); ?>
             </h3>
 
             <!-- AUTHOR -->
 
             <p class="author">
-                By <?php echo e($author); ?>
+                By <?php echo htmlspecialchars($row['author']); ?>
             </p>
 
             <!-- AVAILABILITY -->
@@ -734,7 +737,7 @@ body {
             <div class="book-info">
 
                 <span class="book-id">
-                    Book #<?php echo e($row['book_id']); ?>
+                    Book #<?php echo htmlspecialchars($row['book_id']); ?>
                 </span>
 
                 <?php if ($available > 0) { ?>
@@ -752,7 +755,6 @@ body {
                 <?php } ?>
 
             </div>
-    
 
         </article>
 
@@ -791,20 +793,22 @@ body {
 
 </footer>
 
-<!-- SEARCH AND COVER IMAGE SCRIPT -->
+<!-- SEARCH SCRIPT -->
 
 <script>
 
-/* BOOK SEARCH */
-
 const searchInput = document.getElementById('searchInput');
+
 const categoryFilter = document.getElementById('categoryFilter');
+
 const cards = document.querySelectorAll('.book-card');
+
 const emptyMessage = document.getElementById('emptyMessage');
 
 function filterBooks() {
 
     const search = searchInput.value.toLowerCase().trim();
+
     const category = categoryFilter.value.toLowerCase();
 
     let visibleCount = 0;
@@ -812,7 +816,9 @@ function filterBooks() {
     cards.forEach(card => {
 
         const title = card.dataset.title.toLowerCase();
+
         const author = card.dataset.author.toLowerCase();
+
         const cardCategory = card.dataset.category.toLowerCase();
 
         const matchesSearch =
@@ -837,115 +843,8 @@ function filterBooks() {
 }
 
 searchInput.addEventListener('input', filterBooks);
+
 categoryFilter.addEventListener('change', filterBooks);
-
-
-/* BOOK COVER IMAGE LOADING */
-
-function normalizeText(value) {
-
-    return value
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
-
-}
-
-
-
-async function loadBookCover(card) {
-
-    const title = card.dataset.title;
-    const author = card.dataset.author;
-
-    const img = card.querySelector('.book-cover-image');
-    const fallback = card.querySelector('.cover-fallback');
-
-    try {
-
-        const apiURL =
-            'https://openlibrary.org/search.json?title=' +
-            encodeURIComponent(title) +
-            '&author=' +
-            encodeURIComponent(author) +
-            '&limit=30&fields=title,author_name,cover_i';
-
-        const response = await fetch(apiURL);
-
-        if (!response.ok) {
-            throw new Error('API request failed');
-        }
-
-        const data = await response.json();
-
-        const normalize = value =>
-            value.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-        const wantedTitle = normalize(title);
-        const wantedAuthor = normalize(author);
-
-        const results = (data.docs || []).filter(book => {
-
-            const bookTitle = normalize(book.title || '');
-
-            const authorMatch = (book.author_name || []).some(name => {
-                const bookAuthor = normalize(name);
-
-                return bookAuthor.includes(wantedAuthor) ||
-                       wantedAuthor.includes(bookAuthor);
-            });
-
-            return bookTitle === wantedTitle &&
-                   authorMatch &&
-                   book.cover_i;
-
-        });
-
-        if (results.length === 0) {
-            throw new Error('Matching cover not found');
-        }
-
-        const coverID = results[0].cover_i;
-
-        img.onload = function() {
-            img.style.display = 'block';
-            fallback.style.display = 'none';
-        };
-
-        img.onerror = function() {
-            img.style.display = 'none';
-            fallback.style.display = 'flex';
-        };
-
-        img.src =
-            'https://covers.openlibrary.org/b/id/' +
-            coverID +
-            '-L.jpg';
-
-    } catch (error) {
-
-        console.log('Cover unavailable:', title, error);
-
-        img.style.display = 'none';
-        fallback.style.display = 'flex';
-
-    }
-}
-
-
-/* LOAD ALL BOOK COVERS */
-
-document.addEventListener('DOMContentLoaded', function() {
-
-    cards.forEach((card, index) => {
-
-        // Small delay between requests.
-        setTimeout(function() {
-            loadBookCover(card);
-        }, index * 300);
-
-    });
-
-});
 
 </script>
 
@@ -953,6 +852,4 @@ document.addEventListener('DOMContentLoaded', function() {
 </html>
 
 
-
-   
 
