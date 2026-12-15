@@ -2,7 +2,12 @@
 <?php
 require '/var/www/library-config/db.php';
 
-$result = $conn->query("SELECT * FROM books");
+/* FETCH ALL BOOKS */
+$result = $conn->query("SELECT * FROM books ORDER BY book_id ASC");
+
+if (!$result) {
+    die("Unable to load books. Please try again later.");
+}
 
 $books = [];
 
@@ -10,24 +15,12 @@ while ($row = $result->fetch_assoc()) {
     $books[] = $row;
 }
 
-$categories = array_unique(array_filter(array_column($books, 'category')));
+/* FETCH CATEGORIES */
+$categories = array_unique(
+    array_filter(array_column($books, 'category'))
+);
+
 sort($categories);
-
-// Special ISBN book covers
-$specialCovers = [
-    "Harry Potter and the Philosophers Stone" => "9780747532699",
-    "Harry Potter and the Philosopher's Stone" => "9780747532699"
-];
-
-function getBookCover($title, $specialCovers) {
-    if (isset($specialCovers[$title])) {
-        return "https://covers.openlibrary.org/b/isbn/"
-             . $specialCovers[$title] . "-L.jpg?default=false";
-    }
-
-    return "https://covers.openlibrary.org/b/title/"
-         . rawurlencode($title) . "-L.jpg?default=false";
-}
 ?>
 
 <!DOCTYPE html>
@@ -183,7 +176,7 @@ body {
     margin: 0 auto 55px;
     padding: 35px;
 
-    background: rgba(255, 249, 241, 0.93);
+    background: rgba(255, 249, 241, 0.95);
 
     border: 1px solid rgba(255,255,255,.65);
     border-radius: 23px;
@@ -220,10 +213,8 @@ body {
     background: #F3E0CB;
     color: var(--burgundy);
     border: 1px solid #E8C9A8;
-
     padding: 13px 19px;
     border-radius: 30px;
-
     font-size: 12px;
     font-weight: 700;
 }
@@ -240,16 +231,12 @@ body {
 .search-box,
 .category-select {
     padding: 15px 18px;
-
     border: 1px solid #DDC5B2;
     border-radius: 12px;
-
     background: rgba(255,255,255,.90);
     color: var(--text);
-
     font-family: inherit;
     font-size: 13px;
-
     outline: none;
     transition: .3s;
 }
@@ -280,14 +267,11 @@ body {
 /* BOOK CARD */
 
 .book-card {
-    background: rgba(255,252,247,.96);
-
+    background: rgba(255,252,247,.98);
     border: 1px solid #E8D5C4;
     border-radius: 18px;
-
     padding: 16px;
     min-width: 0;
-
     transition: .35s;
     box-shadow: 0 5px 15px rgba(75, 35, 35, .05);
 }
@@ -298,14 +282,12 @@ body {
     box-shadow: 0 16px 30px rgba(75, 35, 35, .15);
 }
 
-/* BOOK IMAGE */
+/* BOOK COVER */
 
 .book-cover {
     height: 260px;
     width: 100%;
-
     background: linear-gradient(145deg, #EBD9C5, #F8EEE2);
-
     border-radius: 12px;
     overflow: hidden;
 
@@ -333,6 +315,7 @@ body {
     color: var(--burgundy);
     font-size: 48px;
     padding: 12px;
+    overflow-wrap: anywhere;
 }
 
 .cover-fallback small {
@@ -346,13 +329,10 @@ body {
 
 .category {
     display: inline-block;
-
     color: var(--burgundy);
     background: #F5E1DD;
-
     padding: 6px 12px;
     border-radius: 25px;
-
     font-size: 10px;
     font-weight: 700;
     margin-bottom: 11px;
@@ -393,10 +373,8 @@ body {
 .stock {
     color: #28653C;
     background: #E2F0E3;
-
     padding: 7px 10px;
     border-radius: 25px;
-
     font-size: 10px;
     font-weight: 700;
 }
@@ -411,10 +389,8 @@ body {
 .empty-message {
     text-align: center;
     padding: 55px 15px;
-
     color: var(--muted);
     background: white;
-
     border-radius: 15px;
     grid-column: 1 / -1;
 }
@@ -430,19 +406,14 @@ body {
 
 .back-btn {
     display: inline-block;
-
     margin-top: 30px;
     padding: 14px 24px;
-
     background: var(--burgundy);
     color: white;
-
     text-decoration: none;
     border-radius: 9px;
-
     font-size: 13px;
     font-weight: 700;
-
     transition: .3s;
 }
 
@@ -456,10 +427,8 @@ body {
 .footer {
     background: rgba(65, 24, 39, .97);
     color: #EADADA;
-
     text-align: center;
     padding: 27px 15px;
-
     font-size: 12px;
 }
 
@@ -650,7 +619,7 @@ body {
             type="text"
             id="searchInput"
             class="search-box"
-            placeholder="⌕  Search by book title or author..."
+            placeholder="⌕ Search by book title or author..."
         >
 
         <select id="categoryFilter" class="category-select">
@@ -659,8 +628,8 @@ body {
 
             <?php foreach ($categories as $category) { ?>
 
-                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES); ?>">
-                    <?php echo htmlspecialchars($category); ?>
+                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>
                 </option>
 
             <?php } ?>
@@ -677,18 +646,18 @@ body {
 
             $available = (int)$row['available_copies'];
             $title = $row['title'];
+            $author = $row['author'];
 
-            $coverUrl = getBookCover($title, $specialCovers);
         ?>
 
         <article
             class="book-card"
 
-            data-title="<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>"
+            data-title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
 
-            data-author="<?php echo htmlspecialchars($row['author'], ENT_QUOTES); ?>"
+            data-author="<?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>"
 
-            data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES); ?>"
+            data-category="<?php echo htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8'); ?>"
         >
 
             <!-- BOOK COVER -->
@@ -696,20 +665,27 @@ body {
             <div class="book-cover">
 
                 <img
-                    src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES); ?>"
+                    class="book-cover-image"
 
-                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES); ?> book cover"
+                    data-title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
+
+                    data-author="<?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>"
+
+                    src=""
+
+                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> book cover"
 
                     loading="lazy"
+
+                    style="display:none;"
 
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 >
 
-                <div class="cover-fallback" style="display:none;">
+                <div class="cover-fallback">
                     📖
-
                     <small>
-                        <?php echo htmlspecialchars($title); ?>
+                        <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>
                     </small>
                 </div>
 
@@ -718,19 +694,19 @@ body {
             <!-- CATEGORY -->
 
             <span class="category">
-                <?php echo htmlspecialchars($row['category']); ?>
+                <?php echo htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8'); ?>
             </span>
 
             <!-- TITLE -->
 
             <h3>
-                <?php echo htmlspecialchars($row['title']); ?>
+                <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>
             </h3>
 
             <!-- AUTHOR -->
 
             <p class="author">
-                By <?php echo htmlspecialchars($row['author']); ?>
+                By <?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>
             </p>
 
             <!-- AVAILABILITY -->
@@ -738,7 +714,7 @@ body {
             <div class="book-info">
 
                 <span class="book-id">
-                    Book #<?php echo htmlspecialchars($row['book_id']); ?>
+                    Book #<?php echo (int)$row['book_id']; ?>
                 </span>
 
                 <?php if ($available > 0) { ?>
@@ -794,22 +770,20 @@ body {
 
 </footer>
 
-<!-- SEARCH SCRIPT -->
+<!-- SEARCH, FILTER AND COVER SCRIPT -->
 
 <script>
 
 const searchInput = document.getElementById('searchInput');
-
 const categoryFilter = document.getElementById('categoryFilter');
-
 const cards = document.querySelectorAll('.book-card');
-
 const emptyMessage = document.getElementById('emptyMessage');
+
+/* SEARCH AND CATEGORY FILTER */
 
 function filterBooks() {
 
     const search = searchInput.value.toLowerCase().trim();
-
     const category = categoryFilter.value.toLowerCase();
 
     let visibleCount = 0;
@@ -817,9 +791,7 @@ function filterBooks() {
     cards.forEach(card => {
 
         const title = card.dataset.title.toLowerCase();
-
         const author = card.dataset.author.toLowerCase();
-
         const cardCategory = card.dataset.category.toLowerCase();
 
         const matchesSearch =
@@ -844,12 +816,129 @@ function filterBooks() {
 }
 
 searchInput.addEventListener('input', filterBooks);
-
 categoryFilter.addEventListener('change', filterBooks);
+
+
+/* NORMALIZE TEXT FOR COVER MATCHING */
+
+function normalizeText(text) {
+
+    return text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+}
+
+
+/* LOAD MATCHING BOOK COVERS */
+
+async function loadMatchingCovers() {
+
+    const images = document.querySelectorAll('.book-cover-image');
+
+    const aliases = {
+        "harry potter and the philosophers stone":
+        "Harry Potter and the Philosopher's Stone"
+    };
+
+    for (const img of images) {
+
+        const title = img.dataset.title;
+        const author = img.dataset.author;
+
+        const searchTitle =
+            aliases[title.toLowerCase()] || title;
+
+        try {
+
+            const url =
+                "https://openlibrary.org/search.json?title=" +
+                encodeURIComponent(searchTitle) +
+                "&author=" +
+                encodeURIComponent(author) +
+                "&limit=10&fields=title,author_name,cover_i";
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Book search failed");
+            }
+
+            const data = await response.json();
+
+            const wantedTitle = normalizeText(searchTitle);
+            const wantedAuthor = normalizeText(author);
+
+            const match = data.docs.find(book => {
+
+                if (!book.cover_i || !book.author_name) {
+                    return false;
+                }
+
+                const foundTitle = normalizeText(book.title);
+
+                const titleMatches =
+                    foundTitle === wantedTitle ||
+                    foundTitle.includes(wantedTitle) ||
+                    wantedTitle.includes(foundTitle);
+
+                const authorMatches = book.author_name.some(name => {
+
+                    const foundAuthor = normalizeText(name);
+
+                    return foundAuthor === wantedAuthor ||
+                        foundAuthor.includes(wantedAuthor) ||
+                        wantedAuthor.includes(foundAuthor);
+
+                });
+
+                return titleMatches && authorMatches;
+
+            });
+
+            if (match) {
+
+                img.onload = function() {
+
+                    img.style.display = 'block';
+
+                    img.nextElementSibling.style.display = 'none';
+
+                };
+
+                img.src =
+                    "https://covers.openlibrary.org/b/id/" +
+                    match.cover_i + "-L.jpg";
+
+            } else {
+
+                img.nextElementSibling.style.display = 'block';
+
+            }
+
+        } catch (error) {
+
+            console.log("Cover unavailable:", title);
+
+            img.nextElementSibling.style.display = 'block';
+
+        }
+
+        // Small delay between requests
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+    }
+
+}
+
+loadMatchingCovers();
 
 </script>
 
 </body>
 </html>
+
 
 
