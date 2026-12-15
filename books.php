@@ -1,5 +1,4 @@
 
-
 <?php
 require '/var/www/library-config/db.php';
 
@@ -670,3 +669,4 @@ categoryFilter.addEventListener('change', filterBooks);
 
 </body>
 </html>
+
