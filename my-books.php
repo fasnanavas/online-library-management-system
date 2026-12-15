@@ -31,6 +31,7 @@ while ($row = $result->fetch_assoc()) {
 }
 
 $totalBooks = count($borrowedBooks);
+
 $activeBooks = 0;
 
 foreach ($borrowedBooks as $book) {
@@ -58,6 +59,7 @@ function getBorrowedBookCover($title, $specialCovers) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -66,6 +68,7 @@ function getBorrowedBookCover($title, $specialCovers) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
+
 * {
     margin: 0;
     padding: 0;
@@ -85,9 +88,14 @@ body {
     font-family: 'DM Sans', sans-serif;
     color: var(--text);
     min-height: 100vh;
+
     background-image:
-        linear-gradient(rgba(35,18,17,.28), rgba(35,18,17,.30)),
+        linear-gradient(
+            rgba(35, 18, 17, 0.28),
+            rgba(35, 18, 17, 0.30)
+        ),
         url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2200&q=85");
+
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -97,13 +105,15 @@ body {
 /* NAVBAR */
 
 .navbar {
-    background: rgba(78,30,49,.97);
+    background: rgba(78, 30, 49, 0.97);
     padding: 19px 8%;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
+
     box-shadow: 0 4px 18px rgba(0,0,0,.15);
 }
 
@@ -142,7 +152,12 @@ body {
 .hero {
     text-align: center;
     padding: 65px 20px 70px;
-    background: linear-gradient(rgba(49,20,30,.48), rgba(49,20,30,.35));
+
+    background: linear-gradient(
+        rgba(49, 20, 30, .48),
+        rgba(49, 20, 30, .35)
+    );
+
     color: white;
 }
 
@@ -156,7 +171,7 @@ body {
 
 .hero h1 {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(36px,5vw,55px);
+    font-size: clamp(36px, 5vw, 55px);
     margin: 20px 0 14px;
 }
 
@@ -182,9 +197,12 @@ body {
     max-width: 1200px;
     margin: 0 auto 55px;
     padding: 35px;
-    background: rgba(255,249,241,.94);
+
+    background: rgba(255, 249, 241, .94);
+
     border: 1px solid rgba(255,255,255,.65);
     border-radius: 22px;
+
     box-shadow: 0 18px 55px rgba(0,0,0,.23);
     backdrop-filter: blur(12px);
 }
@@ -224,9 +242,11 @@ body {
 .summary-card {
     flex: 1;
     min-width: 160px;
+
     background: #F5E7D8;
     border: 1px solid #E8D2BA;
     border-radius: 13px;
+
     padding: 19px;
 }
 
@@ -248,13 +268,17 @@ body {
 .search-box {
     width: 100%;
     padding: 15px 18px;
+
     border: 1px solid #DDC5B2;
     border-radius: 11px;
+
     background: white;
     color: var(--text);
+
     font-family: inherit;
     font-size: 13px;
     outline: none;
+
     margin-bottom: 28px;
 }
 
@@ -267,7 +291,7 @@ body {
 
 .book-grid {
     display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
 }
 
@@ -277,8 +301,10 @@ body {
     background: rgba(255,252,247,.97);
     border: 1px solid #E8D5C4;
     border-radius: 17px;
+
     padding: 16px;
     min-width: 0;
+
     transition: .3s;
 }
 
@@ -293,12 +319,16 @@ body {
 .book-cover {
     height: 250px;
     width: 100%;
-    background: linear-gradient(145deg,#EBD9C5,#F8EEE2);
+
+    background: linear-gradient(145deg, #EBD9C5, #F8EEE2);
+
     border-radius: 11px;
     overflow: hidden;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     margin-bottom: 17px;
 }
 
@@ -323,7 +353,7 @@ body {
 
 .cover-fallback small {
     display: block;
-    font-family: 'Playfair Display',serif;
+    font-family: 'Playfair Display', serif;
     font-size: 13px;
     margin-top: 10px;
 }
@@ -331,7 +361,7 @@ body {
 /* BOOK DETAILS */
 
 .book-card h3 {
-    font-family: 'Playfair Display',serif;
+    font-family: 'Playfair Display', serif;
     color: var(--burgundy);
     font-size: 20px;
     line-height: 1.4;
@@ -391,13 +421,17 @@ body {
 .return-btn {
     width: 100%;
     padding: 13px;
+
     border: none;
     border-radius: 9px;
+
     background: var(--burgundy);
     color: white;
+
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
+
     cursor: pointer;
     transition: .3s;
 }
@@ -412,8 +446,10 @@ body {
     text-align: center;
     margin-top: 15px;
     padding: 12px;
+
     background: #F4E7E4;
     color: #983D47;
+
     border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
@@ -424,14 +460,16 @@ body {
 .empty-message {
     text-align: center;
     padding: 60px 15px;
+
     background: white;
     border-radius: 15px;
+
     grid-column: 1 / -1;
 }
 
 .empty-message h3 {
     color: var(--burgundy);
-    font-family: 'Playfair Display',serif;
+    font-family: 'Playfair Display', serif;
     font-size: 26px;
     margin: 15px 0;
 }
@@ -457,10 +495,13 @@ body {
 .action-btn {
     display: inline-block;
     padding: 13px 22px;
+
     background: var(--burgundy);
     color: white;
+
     text-decoration: none;
     border-radius: 9px;
+
     font-size: 12px;
     font-weight: 700;
     transition: .3s;
@@ -488,19 +529,20 @@ body {
 
 .footer strong {
     color: var(--gold);
-    font-family: 'Playfair Display',serif;
+    font-family: 'Playfair Display', serif;
     font-size: 17px;
 }
 
 /* RESPONSIVE */
 
-@media(max-width:950px) {
+@media(max-width: 950px) {
     .book-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media(max-width:600px) {
+@media(max-width: 600px) {
+
     body {
         background-attachment: scroll;
     }
@@ -537,7 +579,7 @@ body {
     }
 
     .book-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
 
@@ -558,7 +600,7 @@ body {
     }
 }
 
-@media(max-width:360px) {
+@media(max-width: 360px) {
     .book-grid {
         grid-template-columns: 1fr;
     }
@@ -567,12 +609,16 @@ body {
         height: 250px;
     }
 }
+
 </style>
 </head>
 
 <body>
 
+<!-- NAVBAR -->
+
 <nav class="navbar">
+
     <div class="brand">
         The Literary <span>Haven.</span>
     </div>
@@ -582,31 +628,52 @@ body {
         <a href="books.php">📚 Explore Books</a>
         <a href="logout.php">Logout ↗</a>
     </div>
+
 </nav>
 
-<section class="hero">
-    <div class="hero-label">Your Personal Reading Corner</div>
+<!-- HERO -->
 
-    <h1>My <em>Book Collection</em></h1>
+<section class="hero">
+
+    <div class="hero-label">
+        Your Personal Reading Corner
+    </div>
+
+    <h1>
+        My <em>Book Collection</em>
+    </h1>
 
     <p>
         Every book you borrow is a new journey.
         Keep track of your reading adventures here.
     </p>
 
-    <div class="hero-decoration">───── ♡ ─────</div>
+    <div class="hero-decoration">
+        ───── ♡ ─────
+    </div>
+
 </section>
+
+<!-- MAIN CONTENT -->
 
 <main class="container">
 
     <div class="section-heading">
+
         <div>
             <h2>My Borrowed Books</h2>
-            <p>Your reading history and currently borrowed books.</p>
+
+            <p>
+                Your reading history and currently borrowed books.
+            </p>
         </div>
+
     </div>
 
+    <!-- SUMMARY -->
+
     <div class="summary">
+
         <div class="summary-card">
             <span>📚 Total Borrow Records</span>
             <h3><?php echo $totalBooks; ?></h3>
@@ -621,7 +688,10 @@ body {
             <span>✓ Returned Books</span>
             <h3><?php echo $totalBooks - $activeBooks; ?></h3>
         </div>
+
     </div>
+
+    <!-- SEARCH -->
 
     <input
         type="text"
@@ -630,47 +700,61 @@ body {
         placeholder="⌕ Search your borrowed books by title or author..."
     >
 
+    <!-- BOOK CARDS -->
+
     <div class="book-grid" id="bookGrid">
 
         <?php foreach ($borrowedBooks as $row) {
 
             $title = $row['title'];
             $coverUrl = getBorrowedBookCover($title, $specialCovers);
+
             $isBorrowed = ($row['status'] == 'Borrowed');
 
         ?>
 
         <article
             class="book-card"
-            data-title="<?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?>"
-            data-author="<?php echo htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8'); ?>"
+            data-title="<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>"
+            data-author="<?php echo htmlspecialchars($row['author'], ENT_QUOTES); ?>"
         >
 
+            <!-- BOOK COVER -->
+
             <div class="book-cover">
+
                 <img
-                    src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8'); ?>"
-                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> book cover"
+                    src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES); ?>"
+                    alt="<?php echo htmlspecialchars($title, ENT_QUOTES); ?> book cover"
                     loading="lazy"
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 >
 
                 <div class="cover-fallback" style="display:none;">
                     📖
-                    <small><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></small>
+                    <small><?php echo htmlspecialchars($title); ?></small>
                 </div>
+
             </div>
 
-            <h3><?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
+            <!-- BOOK TITLE -->
+
+            <h3>
+                <?php echo htmlspecialchars($row['title']); ?>
+            </h3>
 
             <p class="author">
-                By <?php echo htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8'); ?>
+                By <?php echo htmlspecialchars($row['author']); ?>
             </p>
 
+            <!-- BORROW DATES -->
+
             <div class="date-info">
+
                 <p>
                     Borrow Date:
                     <strong>
-                        <?php echo htmlspecialchars($row['borrow_date'], ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars($row['borrow_date']); ?>
                     </strong>
                 </p>
 
@@ -679,16 +763,21 @@ body {
                     <strong>
                         <?php
                         echo $row['return_date']
-                            ? htmlspecialchars($row['return_date'], ENT_QUOTES, 'UTF-8')
+                            ? htmlspecialchars($row['return_date'])
                             : 'Not returned yet';
                         ?>
                     </strong>
                 </p>
+
             </div>
+
+            <!-- STATUS -->
 
             <?php if ($isBorrowed) { ?>
 
-                <span class="status borrowed">● Currently Borrowed</span>
+                <span class="status borrowed">
+                    ● Currently Borrowed
+                </span>
 
                 <form
                     method="POST"
@@ -696,6 +785,7 @@ body {
                     class="return-form"
                     onsubmit="return confirm('Are you sure you want to return this book?');"
                 >
+
                     <input
                         type="hidden"
                         name="borrow_id"
@@ -705,11 +795,14 @@ body {
                     <button type="submit" class="return-btn">
                         ↩ Return Book
                     </button>
+
                 </form>
 
             <?php } else { ?>
 
-                <span class="status returned">✓ Successfully Returned</span>
+                <span class="status returned">
+                    ✓ Successfully Returned
+                </span>
 
                 <span class="returned-label">
                     This book has been returned.
@@ -721,17 +814,18 @@ body {
 
         <?php } ?>
 
+        <!-- EMPTY MESSAGE -->
+
         <div
             class="empty-message"
             id="emptyMessage"
             style="<?php echo $totalBooks === 0 ? 'display:block;' : 'display:none;'; ?>"
         >
+
             <div class="empty-icon">📚</div>
 
             <h3>
-                <?php echo $totalBooks === 0
-                    ? 'Your Reading Journey Starts Here!'
-                    : 'No Books Found'; ?>
+                <?php echo $totalBooks === 0 ? 'Your Reading Journey Starts Here!' : 'No Books Found'; ?>
             </h3>
 
             <p>
@@ -745,11 +839,15 @@ body {
                     Explore Books
                 </a>
             <?php } ?>
+
         </div>
 
     </div>
 
+    <!-- NAVIGATION BUTTONS -->
+
     <div class="actions">
+
         <a href="dashboard.php" class="action-btn">
             ← Back to Dashboard
         </a>
@@ -757,47 +855,64 @@ body {
         <a href="books.php" class="action-btn secondary">
             📚 Explore More Books
         </a>
+
     </div>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer class="footer">
+
     <strong>The Literary Haven.</strong>
 
     <p style="margin-top:9px;">
         © 2026 The Literary Haven.
         Every book opens a new world.
     </p>
+
 </footer>
 
+<!-- SEARCH SCRIPT -->
+
 <script>
+
 const searchInput = document.getElementById('searchInput');
+
 const cards = document.querySelectorAll('.book-card');
+
 const emptyMessage = document.getElementById('emptyMessage');
 
 searchInput.addEventListener('input', function() {
 
     const search = this.value.toLowerCase().trim();
+
     let visibleCount = 0;
 
     cards.forEach(card => {
 
         const title = card.dataset.title.toLowerCase();
+
         const author = card.dataset.author.toLowerCase();
 
-        const show = title.includes(search) || author.includes(search);
+        const show =
+            title.includes(search) || author.includes(search);
 
         card.style.display = show ? 'block' : 'none';
 
         if (show) {
             visibleCount++;
         }
+
     });
 
     emptyMessage.style.display =
         visibleCount === 0 ? 'block' : 'none';
+
 });
+
 </script>
 
 </body>
 </html>
+
