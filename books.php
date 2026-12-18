@@ -405,6 +405,30 @@ body {
     background: #F8E1E2;
 }
 
+/* READ NOW BUTTON */
+
+.read-book-btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: var(--burgundy);
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.read-book-btn:hover {
+    background: var(--dark-burgundy);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(78, 30, 49, .18);
+}
+
 /* EMPTY MESSAGE */
 
 .empty-message {
@@ -756,6 +780,12 @@ body {
 
             </div>
 
+            <!-- READ NOW BUTTON -->
+
+            <a href="read-book.php?book_id=<?php echo (int)$row['book_id']; ?>" class="read-book-btn">
+                📖 Read Now
+            </a>
+
         </article>
 
         <?php } ?>
@@ -850,5 +880,3 @@ categoryFilter.addEventListener('change', filterBooks);
 
 </body>
 </html>
-
-
