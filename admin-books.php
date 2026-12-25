@@ -34,6 +34,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $title = trim($_POST["title"] ?? "");
         $author = trim($_POST["author"] ?? "");
         $category = trim($_POST["category"] ?? "");
+        $blockName = trim($_POST["block_name"] ?? "");
+        $floorNumber = trim($_POST["floor_number"] ?? "");
+        $sectionName = trim($_POST["section_name"] ?? "");
+        $shelfNumber = trim($_POST["shelf_number"] ?? "");
+        $rackNumber = trim($_POST["rack_number"] ?? "");
         $copies = filter_var(
             $_POST["available_copies"] ?? null,
             FILTER_VALIDATE_INT
@@ -47,7 +52,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $copies < 0 ||
             mb_strlen($title) > 150 ||
             mb_strlen($author) > 100 ||
-            mb_strlen($category) > 80
+            mb_strlen($category) > 80 ||
+            mb_strlen($blockName) > 50 ||
+            mb_strlen($floorNumber) > 20 ||
+            mb_strlen($sectionName) > 50 ||
+            mb_strlen($shelfNumber) > 50 ||
+            mb_strlen($rackNumber) > 50
         ) {
             $message = "Please enter valid book details.";
             $messageType = "error";
@@ -55,15 +65,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif ($bookId > 0) {
 
             $stmt = $conn->prepare(
-                "UPDATE books SET title=?, author=?, category=?, available_copies=? WHERE book_id=?"
+                "UPDATE books SET title=?, author=?, category=?, available_copies=?, block_name=?, floor_number=?, section_name=?, shelf_number=?, rack_number=? WHERE book_id=?"
             );
 
             $stmt->bind_param(
-                "sssii",
+                "sssisssssi",
                 $title,
                 $author,
                 $category,
                 $copies,
+                $blockName,
+                $floorNumber,
+                $sectionName,
+                $shelfNumber,
+                $rackNumber,
                 $bookId
             );
 
@@ -75,15 +90,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } else {
 
             $stmt = $conn->prepare(
-                "INSERT INTO books (title, author, category, available_copies) VALUES (?, ?, ?, ?)"
+                "INSERT INTO books (title, author, category, available_copies, block_name, floor_number, section_name, shelf_number, rack_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
 
             $stmt->bind_param(
-                "sssi",
+                "sssisssss",
                 $title,
                 $author,
                 $category,
-                $copies
+                $copies,
+                $blockName,
+                $floorNumber,
+                $sectionName,
+                $shelfNumber,
+                $rackNumber
             );
 
             $stmt->execute();
@@ -371,7 +391,7 @@ body {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 700px;
+    min-width: 900px;
 }
 
 th {
@@ -449,6 +469,7 @@ footer {
     <div class="nav-links">
         <a href="admin-dashboard.php">Dashboard</a>
         <a href="admin-books.php">Manage Books</a>
+        <a href="admin-book-requests.php">Book Requests</a>
         <a href="admin-students.php">Students</a>
         <a href="admin-logout.php">Logout</a>
     </div>
@@ -518,6 +539,41 @@ footer {
                            value="<?= e($editBook["available_copies"] ?? 1) ?>">
                 </div>
 
+                <div class="form-group">
+                    <label>Block Name</label>
+                    <input type="text" name="block_name" maxlength="50"
+                           placeholder="Example: Main Library"
+                           value="<?= e($editBook["block_name"] ?? "") ?>">
+                </div>
+
+                <div class="form-group">
+                    <label>Floor Number</label>
+                    <input type="text" name="floor_number" maxlength="20"
+                           placeholder="Example: 1st Floor"
+                           value="<?= e($editBook["floor_number"] ?? "") ?>">
+                </div>
+
+                <div class="form-group">
+                    <label>Section Name</label>
+                    <input type="text" name="section_name" maxlength="50"
+                           placeholder="Example: Computer Science"
+                           value="<?= e($editBook["section_name"] ?? "") ?>">
+                </div>
+
+                <div class="form-group">
+                    <label>Shelf Number</label>
+                    <input type="text" name="shelf_number" maxlength="50"
+                           placeholder="Example: Shelf A3"
+                           value="<?= e($editBook["shelf_number"] ?? "") ?>">
+                </div>
+
+                <div class="form-group">
+                    <label>Rack Number</label>
+                    <input type="text" name="rack_number" maxlength="50"
+                           placeholder="Example: Rack 02"
+                           value="<?= e($editBook["rack_number"] ?? "") ?>">
+                </div>
+
             </div>
 
             <div class="form-actions">
@@ -557,6 +613,7 @@ footer {
                         <th>Author</th>
                         <th>Category</th>
                         <th>Available Copies</th>
+                        <th>Shelf Location</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -578,6 +635,16 @@ footer {
                             <td><?= e($book["category"]) ?></td>
 
                             <td><?= (int)$book["available_copies"] ?></td>
+
+                            <td>
+                                <?= e(implode(" | ", array_filter([
+                                    $book["block_name"] ?? "",
+                                    $book["floor_number"] ?? "",
+                                    $book["section_name"] ?? "",
+                                    $book["shelf_number"] ?? "",
+                                    $book["rack_number"] ?? ""
+                                ], function ($value) { return $value !== ""; }))) ?: "Not assigned" ?>
+                            </td>
 
                             <td>
                                 <div class="actions">
@@ -620,7 +687,7 @@ footer {
                 <?php else: ?>
 
                     <tr>
-                        <td colspan="6" class="empty">
+                        <td colspan="7" class="empty">
                             No books found.
                         </td>
                     </tr>
