@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -7,7 +6,32 @@ if (!isset($_SESSION['student_id'])) {
     exit();
 }
 
+require '/var/www/library-config/db.php';
+
 $studentName = $_SESSION['student_name'] ?? 'Student';
+
+$shelfBooks = [];
+$shelfError = false;
+
+$sql = "SELECT title, block_name, floor_number, section_name,
+               shelf_number, rack_number
+        FROM books
+        WHERE COALESCE(block_name, '') <> ''
+           OR COALESCE(floor_number, '') <> ''
+           OR COALESCE(section_name, '') <> ''
+           OR COALESCE(shelf_number, '') <> ''
+           OR COALESCE(rack_number, '') <> ''
+        ORDER BY title ASC";
+
+$result = $conn->query($sql);
+
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $shelfBooks[] = $row;
+    }
+} else {
+    $shelfError = true;
+}
 ?>
 
 <!DOCTYPE html>
@@ -158,6 +182,74 @@ body {
     background: #745027;
 }
 
+/* Shelf and Rack Section */
+
+.shelf-section {
+    margin-top: 40px;
+}
+
+.shelf-intro {
+    color: #78665c;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.shelf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.shelf-card {
+    background: #fffdf7;
+    border: 1px solid #e8d8c2;
+    border-left: 5px solid #98713b;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(60, 30, 25, 0.07);
+}
+
+.shelf-card h3 {
+    color: #541d2b;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.location-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #eee4d6;
+    font-size: 13px;
+}
+
+.location-row:last-child {
+    border-bottom: none;
+}
+
+.location-row span {
+    color: #78665c;
+}
+
+.location-row strong {
+    color: #541d2b;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.empty-location {
+    background: #fffdf7;
+    border: 1px dashed #c6a66b;
+    padding: 25px;
+    text-align: center;
+    color: #78665c;
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
 .footer {
     text-align: center;
     color: #f7e8d0;
@@ -241,6 +333,88 @@ body {
 
     </section>
 
+    <!-- Library Shelf and Rack Locations -->
+
+    <section class="shelf-section">
+
+        <h2 class="section-title">
+            📍 Library Shelf & Rack Locations
+        </h2>
+
+        <p class="shelf-intro">
+            Find the physical location of books inside your college library.
+        </p>
+
+        <?php if ($shelfError): ?>
+
+            <div class="empty-location">
+                Unable to load shelf locations. Please try again later.
+            </div>
+
+        <?php elseif (count($shelfBooks) > 0): ?>
+
+            <div class="shelf-grid">
+
+                <?php foreach ($shelfBooks as $book): ?>
+
+                    <div class="shelf-card">
+
+                        <h3>
+                            📖 <?php echo htmlspecialchars($book['title']); ?>
+                        </h3>
+
+                        <div class="location-row">
+                            <span>🏢 Block</span>
+                            <strong>
+                                <?php echo htmlspecialchars($book['block_name'] ?: 'Not assigned'); ?>
+                            </strong>
+                        </div>
+
+                        <div class="location-row">
+                            <span>🏬 Floor</span>
+                            <strong>
+                                <?php echo htmlspecialchars($book['floor_number'] ?: 'Not assigned'); ?>
+                            </strong>
+                        </div>
+
+                        <div class="location-row">
+                            <span>📚 Section</span>
+                            <strong>
+                                <?php echo htmlspecialchars($book['section_name'] ?: 'Not assigned'); ?>
+                            </strong>
+                        </div>
+
+                        <div class="location-row">
+                            <span>📑 Shelf</span>
+                            <strong>
+                                <?php echo htmlspecialchars($book['shelf_number'] ?: 'Not assigned'); ?>
+                            </strong>
+                        </div>
+
+                        <div class="location-row">
+                            <span>🗄️ Rack</span>
+                            <strong>
+                                <?php echo htmlspecialchars($book['rack_number'] ?: 'Not assigned'); ?>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </div>
+
+        <?php else: ?>
+
+            <div class="empty-location">
+                📚 No shelf locations have been assigned yet.
+                Please check again later.
+            </div>
+
+        <?php endif; ?>
+
+    </section>
+
 </main>
 
 <footer class="footer">
@@ -249,6 +423,3 @@ body {
 
 </body>
 </html>
-
-
-
