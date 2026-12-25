@@ -1,5 +1,103 @@
 <?php
+session_start();
+
+if (!isset($_SESSION['student_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
 require '/var/www/library-config/db.php';
+
+$studentId = (int) $_SESSION['student_id'];
+
+if (empty($_SESSION['books_csrf_token'])) {
+    $_SESSION['books_csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['books_csrf_token'];
+
+$requestMessage = '';
+$requestMessageType = 'success';
+
+// Handle a student's request to borrow a physical library book.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_book_id'])) {
+    $postedToken = $_POST['csrf_token'] ?? '';
+
+    if (!hash_equals($csrfToken, $postedToken)) {
+        $requestMessage = 'Security check failed. Please refresh the page and try again.';
+        $requestMessageType = 'error';
+    } else {
+        $requestedBookId = filter_input(INPUT_POST, 'request_book_id', FILTER_VALIDATE_INT);
+
+        if (!$requestedBookId || $requestedBookId < 1) {
+            $requestMessage = 'Invalid book selection.';
+            $requestMessageType = 'error';
+        } else {
+            $bookStmt = $conn->prepare('SELECT available_copies FROM books WHERE book_id = ?');
+            $bookStmt->bind_param('i', $requestedBookId);
+            $bookStmt->execute();
+            $bookResult = $bookStmt->get_result();
+            $bookData = $bookResult->fetch_assoc();
+            $bookStmt->close();
+
+            if (!$bookData) {
+                $requestMessage = 'Book not found.';
+                $requestMessageType = 'error';
+            } elseif ((int)$bookData['available_copies'] < 1) {
+                $requestMessage = 'This book is currently unavailable.';
+                $requestMessageType = 'error';
+            } else {
+                $activeStmt = $conn->prepare(
+                    "SELECT request_id FROM book_requests
+                     WHERE student_id = ? AND book_id = ?
+                     AND status IN ('Pending', 'Approved', 'Return Requested')
+                     LIMIT 1"
+                );
+                $activeStmt->bind_param('ii', $studentId, $requestedBookId);
+                $activeStmt->execute();
+                $activeResult = $activeStmt->get_result();
+                $alreadyActive = $activeResult->num_rows > 0;
+                $activeStmt->close();
+
+                if ($alreadyActive) {
+                    $requestMessage = 'You already have an active request for this book.';
+                    $requestMessageType = 'error';
+                } else {
+                    $insertStmt = $conn->prepare(
+                        "INSERT INTO book_requests (student_id, book_id, status)
+                         VALUES (?, ?, 'Pending')"
+                    );
+                    $insertStmt->bind_param('ii', $studentId, $requestedBookId);
+
+                    if ($insertStmt->execute()) {
+                        $requestMessage = 'Your book request was sent to the librarian. Status: Pending.';
+                    } else {
+                        $requestMessage = 'Could not submit the request. Please try again.';
+                        $requestMessageType = 'error';
+                    }
+                    $insertStmt->close();
+                }
+            }
+        }
+    }
+}
+
+// Load this student's active requests so duplicate requests are not offered.
+$activeRequests = [];
+$activeRequestStmt = $conn->prepare(
+    "SELECT book_id, status FROM book_requests
+     WHERE student_id = ?
+     AND status IN ('Pending', 'Approved', 'Return Requested')
+     ORDER BY request_date DESC"
+);
+$activeRequestStmt->bind_param('i', $studentId);
+$activeRequestStmt->execute();
+$activeRequestResult = $activeRequestStmt->get_result();
+while ($activeRequest = $activeRequestResult->fetch_assoc()) {
+    if (!isset($activeRequests[(int)$activeRequest['book_id']])) {
+        $activeRequests[(int)$activeRequest['book_id']] = $activeRequest['status'];
+    }
+}
+$activeRequestStmt->close();
 
 $result = $conn->query("SELECT * FROM books");
 
@@ -429,6 +527,75 @@ body {
     box-shadow: 0 7px 15px rgba(78, 30, 49, .18);
 }
 
+/* REQUEST MESSAGE AND LIBRARY LOCATION */
+
+.request-alert {
+    margin: 0 0 22px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.request-alert.success {
+    color: #245B37;
+    background: #E5F3E7;
+    border: 1px solid #B9DDBF;
+}
+.request-alert.error {
+    color: #8A2634;
+    background: #FBE8E9;
+    border: 1px solid #EBC2C6;
+}
+.book-location {
+    margin-top: 12px;
+    padding: 10px;
+    background: #F8F0E7;
+    border: 1px solid #EAD8C6;
+    border-radius: 9px;
+    color: #65434A;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.book-location strong {
+    color: var(--burgundy);
+}
+.request-book-form {
+    margin-top: 9px;
+}
+.request-book-btn {
+    width: 100%;
+    border: 0;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #D4AE78;
+    color: #4E1E31;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+.request-book-btn:hover {
+    background: #C79A5D;
+    transform: translateY(-2px);
+}
+.request-book-btn:disabled {
+    background: #E8DED4;
+    color: #806B62;
+    cursor: not-allowed;
+    transform: none;
+}
+.request-status {
+    margin-top: 9px;
+    padding: 10px;
+    border-radius: 9px;
+    background: #F3E8D9;
+    color: #702C42;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
 /* EMPTY MESSAGE */
 
 .empty-message {
@@ -648,6 +815,12 @@ body {
 
 <main class="container">
 
+    <?php if ($requestMessage !== '') { ?>
+        <div class="request-alert <?php echo htmlspecialchars($requestMessageType); ?>">
+            <?php echo htmlspecialchars($requestMessage); ?>
+        </div>
+    <?php } ?>
+
     <div class="section-heading">
 
         <div>
@@ -779,6 +952,39 @@ body {
                 <?php } ?>
 
             </div>
+
+            <!-- PHYSICAL LIBRARY LOCATION -->
+            <?php
+                $locationParts = [];
+                if (!empty($row['block_name'])) $locationParts[] = 'Block ' . $row['block_name'];
+                if (!empty($row['floor_number'])) $locationParts[] = 'Floor ' . $row['floor_number'];
+                if (!empty($row['section_name'])) $locationParts[] = 'Section ' . $row['section_name'];
+                if (!empty($row['shelf_number'])) $locationParts[] = 'Shelf ' . $row['shelf_number'];
+                if (!empty($row['rack_number'])) $locationParts[] = 'Rack ' . $row['rack_number'];
+            ?>
+            <div class="book-location">
+                <strong>📍 Library Location</strong><br>
+                <?php
+                    echo $locationParts
+                        ? htmlspecialchars(implode(' · ', $locationParts))
+                        : 'Location not assigned yet';
+                ?>
+            </div>
+
+            <!-- REQUEST TO BORROW -->
+            <?php if (isset($activeRequests[(int)$row['book_id']])) { ?>
+                <div class="request-status">
+                    Request Status: <?php echo htmlspecialchars($activeRequests[(int)$row['book_id']]); ?>
+                </div>
+            <?php } elseif ($available > 0) { ?>
+                <form method="POST" class="request-book-form">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>">
+                    <input type="hidden" name="request_book_id" value="<?php echo (int)$row['book_id']; ?>">
+                    <button type="submit" class="request-book-btn">📚 Request to Borrow</button>
+                </form>
+            <?php } else { ?>
+                <div class="request-status">Currently Unavailable</div>
+            <?php } ?>
 
             <!-- READ NOW BUTTON -->
 
