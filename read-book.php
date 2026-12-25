@@ -33,6 +33,74 @@ if (!$book) {
     exit("Book not found.");
 }
 
+// Check whether this student has an approved borrowing request.
+$accessStmt = $conn->prepare(
+    "SELECT request_id
+     FROM book_requests
+     WHERE student_id = ?
+       AND book_id = ?
+       AND status = 'Approved'
+     LIMIT 1"
+);
+
+$accessStmt->bind_param("ii", $studentId, $bookId);
+$accessStmt->execute();
+
+$accessResult = $accessStmt->get_result();
+$hasReadingAccess = $accessResult->num_rows > 0;
+
+$accessStmt->close();
+
+if (!$hasReadingAccess) {
+    http_response_code(403);
+    ?>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reading Access Restricted</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 30px;
+                background: #f7efe3;
+                font-family: Arial, sans-serif;
+                text-align: center;
+                color: #49343a;
+            }
+            .card {
+                max-width: 500px;
+                margin: 80px auto;
+                padding: 35px;
+                background: #fffdf8;
+                border-radius: 15px;
+            }
+            h1 { color: #681f35; }
+            a {
+                display: inline-block;
+                margin-top: 20px;
+                padding: 13px 22px;
+                background: #681f35;
+                color: white;
+                text-decoration: none;
+                border-radius: 7px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>🔒 Reading Access Restricted</h1>
+            <p>You must request this book and get approval from the librarian before reading.</p>
+            <a href="books.php">Back to Book Collection</a>
+            <a href="my-books.php">View My Requests</a>
+        </div>
+    </body>
+    </html>
+    <?php
+    exit;
+}
+
 // Authorized eBook access for books without locally stored chapters.
 $authorizedBooks = [
     1 => [
