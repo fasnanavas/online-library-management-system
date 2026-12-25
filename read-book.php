@@ -8,6 +8,11 @@ if (!isset($_SESSION['student_id'])) {
 
 require "/var/www/library-config/db.php";
 
+$studentId = (int) $_SESSION['student_id'];
+
+echo "Logged-in Student ID: " . $studentId;
+exit;
+
 function h($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
